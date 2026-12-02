@@ -178,8 +178,7 @@ class _MonthFigures extends StatelessWidget {
               if (producer.localShare != null)
                 'Soit ${formatPercent(producer.localShare!)} de votre production '
                     '(${formatKwh(producer.productionKwh)})',
-              'Revenu net ${_estimated(month)} : ${formatEuros(producer.netEur)}',
-              'Après ${formatEuros(producer.commissionEur)} de commission',
+              'Revenu ${_estimated(month)} : ${formatEuros(producer.revenueEur)}',
             ],
           ),
         _FigureCard(

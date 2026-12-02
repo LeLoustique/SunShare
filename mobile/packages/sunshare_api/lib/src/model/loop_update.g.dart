@@ -14,8 +14,6 @@ class _$LoopUpdate extends LoopUpdate {
   @override
   final String? priceEurKwh;
   @override
-  final String? commissionEurKwh;
-  @override
   final AllocationMode? allocationMode;
   @override
   final LoopStatus? status;
@@ -29,7 +27,6 @@ class _$LoopUpdate extends LoopUpdate {
       {this.name,
       this.perimeterKm,
       this.priceEurKwh,
-      this.commissionEurKwh,
       this.allocationMode,
       this.status,
       this.enedisOperationId})
@@ -48,7 +45,6 @@ class _$LoopUpdate extends LoopUpdate {
         name == other.name &&
         perimeterKm == other.perimeterKm &&
         priceEurKwh == other.priceEurKwh &&
-        commissionEurKwh == other.commissionEurKwh &&
         allocationMode == other.allocationMode &&
         status == other.status &&
         enedisOperationId == other.enedisOperationId;
@@ -60,7 +56,6 @@ class _$LoopUpdate extends LoopUpdate {
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, perimeterKm.hashCode);
     _$hash = $jc(_$hash, priceEurKwh.hashCode);
-    _$hash = $jc(_$hash, commissionEurKwh.hashCode);
     _$hash = $jc(_$hash, allocationMode.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, enedisOperationId.hashCode);
@@ -74,7 +69,6 @@ class _$LoopUpdate extends LoopUpdate {
           ..add('name', name)
           ..add('perimeterKm', perimeterKm)
           ..add('priceEurKwh', priceEurKwh)
-          ..add('commissionEurKwh', commissionEurKwh)
           ..add('allocationMode', allocationMode)
           ..add('status', status)
           ..add('enedisOperationId', enedisOperationId))
@@ -96,10 +90,6 @@ class LoopUpdateBuilder implements Builder<LoopUpdate, LoopUpdateBuilder> {
   String? _priceEurKwh;
   String? get priceEurKwh => _$this._priceEurKwh;
   set priceEurKwh(String? priceEurKwh) => _$this._priceEurKwh = priceEurKwh;
-
-  String? _commissionEurKwh;
-  String? get commissionEurKwh => _$this._commissionEurKwh;
-  set commissionEurKwh(String? commissionEurKwh) => _$this._commissionEurKwh = commissionEurKwh;
 
   AllocationMode? _allocationMode;
   AllocationMode? get allocationMode => _$this._allocationMode;
@@ -123,7 +113,6 @@ class LoopUpdateBuilder implements Builder<LoopUpdate, LoopUpdateBuilder> {
       _name = $v.name;
       _perimeterKm = $v.perimeterKm;
       _priceEurKwh = $v.priceEurKwh;
-      _commissionEurKwh = $v.commissionEurKwh;
       _allocationMode = $v.allocationMode;
       _status = $v.status;
       _enedisOperationId = $v.enedisOperationId;
@@ -151,7 +140,6 @@ class LoopUpdateBuilder implements Builder<LoopUpdate, LoopUpdateBuilder> {
           name: name,
           perimeterKm: perimeterKm,
           priceEurKwh: priceEurKwh,
-          commissionEurKwh: commissionEurKwh,
           allocationMode: allocationMode,
           status: status,
           enedisOperationId: enedisOperationId,

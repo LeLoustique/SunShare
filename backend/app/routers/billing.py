@@ -29,12 +29,10 @@ def _out(statement: Statement) -> StatementOut:
         status=statement.status,
         kwh=round(float(statement.kwh), 3),
         price_eur_kwh=statement.price_eur_kwh,
-        commission_eur_kwh=statement.commission_eur_kwh,
         network_fee_eur_kwh=statement.network_fee_eur_kwh,
-        gross_eur=statement.gross_eur,
+        energy_eur=statement.energy_eur,
         network_fee_eur=statement.network_fee_eur,
-        commission_eur=statement.commission_eur,
-        net_eur=statement.net_eur,
+        total_eur=statement.total_eur,
         issued_at=statement.issued_at,
     )
 

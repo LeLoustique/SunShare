@@ -101,7 +101,7 @@ def loop_with_members(admin, members, joined_at="2026-10-01", **loop_fields):
     Les adhésions sont validées à `joined_at` (None : laissées en attente). Renvoie l'id de la
     boucle et, pour chaque membre, ses en-têtes d'authentification et l'id de son compteur.
     """
-    data = {"name": "Boucle simulée", "price_eur_kwh": "0.18", "commission_eur_kwh": "0.02"}
+    data = {"name": "Boucle simulée", "price_eur_kwh": "0.18"}
     loop = client.post("/api/v1/admin/loops", json=data | loop_fields, headers=admin).json()
     joined = []
     for direction, km in members:

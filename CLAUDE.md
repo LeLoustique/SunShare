@@ -20,9 +20,14 @@ Cahier des charges complet : https://claude.ai/code/artifact/c29d0cf5-0e33-44ba-
   les courbes individuelles peuvent arriver en J+1. Traitements en lots, jamais en temps réel.
 - **C'est Enedis qui répartit l'énergie** à partir des clés envoyées par la PMO (personne morale
   organisatrice). La facturation repose **uniquement sur les données Enedis**, jamais sur notre simulation.
+- **Modèle économique (décidé le 02/12/2026)** : SunShare vit **uniquement de l'abonnement** et met
+  les usagers en relation ; **aucune commission** sur l'énergie. Le consommateur paie au producteur le
+  tarif de la boucle. Deux flux distincts : abonnement → SunShare ; énergie → d'usager à usager.
+  SunShare n'encaisse **jamais** l'argent de l'énergie sur son propre compte (service de paiement
+  réglementé) : paiement direct entre usagers, ou via un prestataire agréé (Stripe Connect).
 - **Argent** : `Decimal` en Python, `numeric` en base, jamais de flottant. Arrondi au centime une seule
-  fois, sur le total mensuel. Les paiements passeront par un prestataire agréé (Mangopay ou Stripe
-  Connect) : aucune donnée bancaire stockée chez nous.
+  fois, sur le total mensuel. Paiements par un prestataire agréé (Stripe envisagé : Billing pour
+  l'abonnement, Connect pour l'énergie) : aucune donnée bancaire stockée chez nous.
 - **RGPD** : les courbes de charge révèlent la présence au domicile → données sensibles. Un membre d'une
   boucle ne voit jamais les courbes d'un autre.
 
@@ -70,7 +75,7 @@ SunShare/
 │   │   ├── dashboard.py    # courbe du jour et chiffres du mois d'un utilisateur
 │   │   ├── money.py        # to_cents : arrondi au centime, une seule fois, sur le total
 │   │   ├── billing.py      # relevés mensuels : montants, brouillons, émission numérotée
-│   │   ├── statement_pdf.py # factures et relevés de reversement en PDF (reportlab)
+│   │   ├── statement_pdf.py # factures et relevés des ventes en PDF (reportlab)
 │   │   ├── enedis/         # client.py (interface du connecteur PMO), importer.py (import mensuel)
 │   │   ├── security.py     # hachage, création / décodage des jetons
 │   │   ├── deps.py         # DbSession, get_current_user, CurrentUser
@@ -153,7 +158,7 @@ Documentation interactive de l'API : http://localhost:8000/docs (bouton Authoriz
 - Vérifier un parcours de facturation de bout en bout sans toucher au compteur de numéros de la base
   de dev : lancer une API temporaire sur la base de test (`DATABASE_URL=…_test uvicorn … --port 8001`).
 - Back-office : même application Flutter (cible web pour la PMO). Tarifs saisis convertis par
-  `parseEurPerKwh` (« 0,18 » → « 0.18 ») et comparés par `eurPerKwhUnits` (entiers), sans `double`.
+  `parseEurPerKwh` (« 0,18 » → « 0.18 »), sans `double`.
 - Tests Flutter : `pumpApp` (test/helpers.dart) lance l'app complète sur des dépôts simulés
   (`FakeAuthRepository`, `FakeMetersRepository`, `FakeLoopsRepository`) ; `goToProfile` ouvre l'onglet.
 - Mobile : tarifs et montants affichés avec `formatPrice` / `formatEuros`, qui travaillent sur la
@@ -200,11 +205,12 @@ Documentation interactive de l'API : http://localhost:8000/docs (bouton Authoriz
   négative, doublon) est signalé dans `ImportReport.anomalies`, jamais importé.
 - Montants (`EurAmount`) : calculés en Decimal sur les kWh exacts, arrondis par `to_cents` une seule
   fois sur le total mensuel, chaîne dans le JSON (`"25.65"`). Test de référence : l'exemple §8.3 du
-  cahier des charges (142,5 kWh → 25,65 € / 2,85 € / 22,80 €, 7,4 kg de CO2).
+  cahier des charges (142,5 kWh à 0,18 € → 25,65 € payés et 25,65 € reçus, 7,4 kg de CO2).
 - Facturation (`billing.py`, §8.3, TAR-02) : uniquement les énergies `enedis` (REP-03). Facture
-  consommateur = kWh reçus × tarif (+ TURPE `network_fee_eur_kwh`, 0 par défaut) ; reversement
-  producteur : brut = kWh × tarif, commission = kWh × commission, **net = brut − commission**
-  (contrainte en base sur chaque relevé ; le tableau de bord applique les mêmes fonctions).
+  consommateur = kWh reçus × tarif (+ TURPE `network_fee_eur_kwh`, 0 par défaut) ; relevé des
+  ventes du producteur = kWh vendus × tarif, reçu en totalité. Colonnes `energy_eur`,
+  `network_fee_eur`, **`total_eur = energy_eur + network_fee_eur`** (contrainte en base ; le tableau
+  de bord applique les mêmes fonctions). Aucune commission nulle part (plus de colonne).
   Brouillon recalculable → émission : numéro `SS-AAAA-NNNNNN` **chronologique et sans trou** (compteur
   `statement_counters` verrouillé AVANT la lecture des brouillons), tarifs figés, plus jamais modifié ;
   les participants ne voient que les relevés émis. Ne jamais émettre sur la base de dev pour tester
@@ -259,9 +265,9 @@ app Flutter qui appelle `/health`, CI GitHub Actions.
       générateur de courbes, traitement par jour (`scripts/simulate.py`) ; mesuré au pas de 15 min :
       0,78 s par jour pour une boucle de 50 compteurs
 - [x] API : `/me/curves?date=` (pas de 15 min : production, consommation, énergie reçue / vendue)
-      et `/me/dashboard?period=` (kWh, montant estimé, commission, CO2 évité, taux) + tests
+      et `/me/dashboard?period=` (kWh, montant estimé, revenu, CO2 évité, taux) + tests
 - [x] Mobile : onglet « Tableau de bord » (accueil) : mois (énergie locale, taux, montant estimé,
-      revenu net, CO2) et journée (courbe fl_chart consommation / production / énergie locale)
+      revenu, CO2) et journée (courbe fl_chart consommation / production / énergie locale)
 
 **Sprint 3 — terminé.**
 - Plus tard : planification automatique (APScheduler, worker séparé) avec la collecte Enedis.
@@ -284,9 +290,32 @@ app Flutter qui appelle `/health`, CI GitHub Actions.
 - [x] Factures et relevés en PDF (PAY-03) : `GET /statements/{id}/pdf`, archivage à l'émission
 - [x] App : onglet « Factures » (liste, détail, PDF) ; back-office « Facturation » (mois, calcul des
       brouillons, récapitulatif par boucle, aperçu PDF, émission confirmée)
-- [ ] Paiements (PAY-01, 02, 04, 05) : bloqués sans compte Mangopay / Stripe Connect
+- Paiements : voir sprints 7 et 8 (nouveau modèle économique).
 - Plus tard : avoirs (correction d'un relevé émis), historique des tarifs (TAR-03), planification.
 
-**Sprints suivants** : pilote.
+**Sprint 6 — terminé** : retrait de la commission (modèle par abonnement).
+- [x] Migration `abonnement_sans_commission` : plus de `loops.commission_eur_kwh` ; relevés en
+      énergie / acheminement / total (refus si un relevé émis portait une commission)
+- [x] Backend, PDF (« Relevé des ventes », « Total à recevoir »), API, client Dart, app (formulaire
+      de boucle, tableau de bord « Revenu », « Factures » : « Ventes … à recevoir »), tests
+
+**Décisions à prendre** (bloquent les sprints 7 à 9) : qui paie l'abonnement et combien ; qui est la
+PMO ; paiement de l'énergie dans l'app (Connect) ou hors app au début ; qui émet la facture
+d'énergie (vendeur = producteur particulier : numérotation, TVA, mandat de facturation → expert).
+
+**Sprint 7** : abonnement SunShare (Stripe Billing) : table `subscriptions`, Checkout et portail
+client, webhooks signés et idempotents, accès selon le statut, factures d'abonnement par Stripe.
+Souscription sur le web (risque des achats intégrés App Store / Google Play).
+
+**Sprint 8** : paiement de l'énergie entre usagers, sans commission. A (pilote) : hors app, statut
+à payer → déclaré payé → reçu. B : Stripe Connect (comptes Express des producteurs, mandat SEPA des
+consommateurs, `application_fee` = 0, frais Stripe absorbés par l'abonnement).
+
+**Sprint 9** : Enedis. Démarches à lancer dès maintenant (PMO, convention d'ACC, documentation et
+accès API PMO + Data Connect) ; puis client réel `EnedisOperationClient`, synchronisation des
+entrées / sorties de membres, consentement Data Connect, worker nocturne, anomalies au back-office.
+
+**Sprint 10** (à préciser) : mise en relation (boucle créée par un producteur, carte floue,
+invitations). **Sprint 11** : pilote.
 
 **Plus tard** : vérification de l'e-mail, révocation des jetons.

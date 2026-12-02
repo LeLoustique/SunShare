@@ -20,7 +20,6 @@ part 'admin_loop_out.g.dart';
 /// * [priceEurKwh]
 /// * [status]
 /// * [stats]
-/// * [commissionEurKwh]
 /// * [allocationMode]
 /// * [enedisOperationId]
 /// * [pendingCount]
@@ -45,9 +44,6 @@ abstract class AdminLoopOut implements Built<AdminLoopOut, AdminLoopOutBuilder> 
 
   @BuiltValueField(wireName: r'stats')
   LoopStats get stats;
-
-  @BuiltValueField(wireName: r'commission_eur_kwh')
-  String get commissionEurKwh;
 
   @BuiltValueField(wireName: r'allocation_mode')
   AllocationMode get allocationMode;
@@ -114,11 +110,6 @@ class _$AdminLoopOutSerializer implements PrimitiveSerializer<AdminLoopOut> {
     yield serializers.serialize(
       object.stats,
       specifiedType: const FullType(LoopStats),
-    );
-    yield r'commission_eur_kwh';
-    yield serializers.serialize(
-      object.commissionEurKwh,
-      specifiedType: const FullType(String),
     );
     yield r'allocation_mode';
     yield serializers.serialize(
@@ -206,13 +197,6 @@ class _$AdminLoopOutSerializer implements PrimitiveSerializer<AdminLoopOut> {
             specifiedType: const FullType(LoopStats),
           ) as LoopStats;
           result.stats.replace(valueDes);
-          break;
-        case r'commission_eur_kwh':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.commissionEurKwh = valueDes;
           break;
         case r'allocation_mode':
           final valueDes = serializers.deserialize(

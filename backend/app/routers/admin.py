@@ -59,13 +59,6 @@ def admin_update_loop(
         if value is not None or field == "enedis_operation_id"
     }
 
-    price = changes.get("price_eur_kwh", loop.price_eur_kwh)
-    commission = changes.get("commission_eur_kwh", loop.commission_eur_kwh)
-    if commission >= price:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, "La commission doit être inférieure au tarif"
-        )
-
     new_perimeter = changes.get("perimeter_km")
     if new_perimeter is not None and not perimeter.fits(
         new_perimeter, perimeter.diameter_km(db, loop.id)

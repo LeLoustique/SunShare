@@ -108,20 +108,14 @@ class Loop(Base):
     """Boucle d'autoconsommation collective (une « opération » pour Enedis)."""
 
     __tablename__ = "loops"
-    __table_args__ = (
-        CheckConstraint("perimeter_km > 0", name="ck_loops_perimeter_positive"),
-        CheckConstraint(
-            "commission_eur_kwh >= 0 AND commission_eur_kwh < price_eur_kwh",
-            name="ck_loops_commission_below_price",
-        ),
-    )
+    __table_args__ = (CheckConstraint("perimeter_km > 0", name="ck_loops_perimeter_positive"),)
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
     name: Mapped[str] = mapped_column(String(100))
     # Distance maximale entre les deux sites les plus éloignés (un diamètre, pas un rayon)
     perimeter_km: Mapped[Decimal] = mapped_column(Numeric(5, 2), server_default="2")
+    # Prix payé par le consommateur au producteur ; SunShare ne prend aucune commission
     price_eur_kwh: Mapped[Decimal] = mapped_column(Numeric(6, 4))
-    commission_eur_kwh: Mapped[Decimal] = mapped_column(Numeric(6, 4))
     allocation_mode: Mapped[AllocationMode] = mapped_column(
         Enum(AllocationMode, name="allocation_mode"), server_default=AllocationMode.dynamic_default.value
     )
@@ -204,7 +198,7 @@ class Allocation(Base):
 
 
 class Statement(Base):
-    """Relevé mensuel d'un participant dans une boucle : facture (consommation) ou reversement
+    """Relevé mensuel d'un participant dans une boucle : facture (consommation) ou relevé des ventes
     (production). Calculé uniquement sur les énergies Enedis ; figé une fois émis.
     """
 
@@ -214,7 +208,9 @@ class Statement(Base):
             "loop_id", "user_id", "month", "direction", name="uq_statements_participant"
         ),
         CheckConstraint("extract(day from month) = 1", name="ck_statements_first_of_month"),
-        CheckConstraint("gross_eur = commission_eur + net_eur", name="ck_statements_amounts"),
+        CheckConstraint(
+            "total_eur = energy_eur + network_fee_eur", name="ck_statements_amounts"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
@@ -222,18 +218,17 @@ class Statement(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
     # Premier jour du mois facturé
     month: Mapped[date] = mapped_column(Date)
-    # consumption : facture du consommateur ; production : relevé de reversement du producteur
+    # consumption : facture du consommateur ; production : relevé des ventes du producteur
     direction: Mapped[MeterDirection] = mapped_column(Enum(MeterDirection, name="meter_direction"))
     kwh: Mapped[Decimal] = mapped_column(Numeric(14, 6))
     # Tarifs en vigueur au moment du calcul, conservés tels quels
     price_eur_kwh: Mapped[Decimal] = mapped_column(Numeric(6, 4))
-    commission_eur_kwh: Mapped[Decimal] = mapped_column(Numeric(6, 4))
     network_fee_eur_kwh: Mapped[Decimal] = mapped_column(Numeric(6, 4))
-    # Consommateur : brut = net = montant dû ; producteur : brut − commission = net reversé
-    gross_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    # Énergie au tarif de la boucle ; acheminement (consommateur seulement, 0 par défaut) ;
+    # total = montant payé par le consommateur, ou reçu par le producteur (aucune commission)
+    energy_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     network_fee_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
-    commission_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
-    net_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    total_eur: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     status: Mapped[StatementStatus] = mapped_column(
         Enum(StatementStatus, name="statement_status"), server_default=StatementStatus.draft.value
     )

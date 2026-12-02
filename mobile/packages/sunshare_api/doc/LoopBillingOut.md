@@ -12,8 +12,7 @@ Name | Type | Description | Notes
 **loopName** | **String** |  | 
 **statements** | **int** |  | 
 **consumersEur** | **String** |  | 
-**payoutsEur** | **String** |  | 
-**commissionEur** | **String** |  | 
+**producersEur** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

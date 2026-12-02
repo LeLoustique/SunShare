@@ -16,7 +16,6 @@ part 'loop_update.g.dart';
 /// * [name]
 /// * [perimeterKm]
 /// * [priceEurKwh]
-/// * [commissionEurKwh]
 /// * [allocationMode]
 /// * [status]
 /// * [enedisOperationId]
@@ -30,9 +29,6 @@ abstract class LoopUpdate implements Built<LoopUpdate, LoopUpdateBuilder> {
 
   @BuiltValueField(wireName: r'price_eur_kwh')
   String? get priceEurKwh;
-
-  @BuiltValueField(wireName: r'commission_eur_kwh')
-  String? get commissionEurKwh;
 
   @BuiltValueField(wireName: r'allocation_mode')
   AllocationMode? get allocationMode;
@@ -86,13 +82,6 @@ class _$LoopUpdateSerializer implements PrimitiveSerializer<LoopUpdate> {
       yield r'price_eur_kwh';
       yield serializers.serialize(
         object.priceEurKwh,
-        specifiedType: const FullType.nullable(String),
-      );
-    }
-    if (object.commissionEurKwh != null) {
-      yield r'commission_eur_kwh';
-      yield serializers.serialize(
-        object.commissionEurKwh,
         specifiedType: const FullType.nullable(String),
       );
     }
@@ -163,14 +152,6 @@ class _$LoopUpdateSerializer implements PrimitiveSerializer<LoopUpdate> {
           ) as String?;
           if (valueDes == null) continue;
           result.priceEurKwh = valueDes;
-          break;
-        case r'commission_eur_kwh':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(String),
-          ) as String?;
-          if (valueDes == null) continue;
-          result.commissionEurKwh = valueDes;
           break;
         case r'allocation_mode':
           final valueDes = serializers.deserialize(

@@ -111,8 +111,7 @@ def test_import_des_courbes_et_energies_jusqu_au_tableau_de_bord(operation):
     ).json()
     assert consumer["data_source"] == "enedis"
     assert consumer["consumer"]["amount_eur"] == "25.65"
-    assert producer["producer"]["net_eur"] == "22.80"
-    assert producer["producer"]["commission_eur"] == "2.85"
+    assert producer["producer"]["revenue_eur"] == "25.65"
 
 
 def test_le_client_recoit_le_mois_en_heure_de_paris(operation):

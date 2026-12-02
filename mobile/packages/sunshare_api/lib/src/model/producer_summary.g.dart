@@ -14,9 +14,7 @@ class _$ProducerSummary extends ProducerSummary {
   @override
   final num? localShare;
   @override
-  final String commissionEur;
-  @override
-  final String netEur;
+  final String revenueEur;
 
   factory _$ProducerSummary([void Function(ProducerSummaryBuilder)? updates]) =>
       (ProducerSummaryBuilder()..update(updates))._build();
@@ -25,8 +23,7 @@ class _$ProducerSummary extends ProducerSummary {
       {required this.productionKwh,
       required this.soldKwh,
       this.localShare,
-      required this.commissionEur,
-      required this.netEur})
+      required this.revenueEur})
       : super._();
   @override
   ProducerSummary rebuild(void Function(ProducerSummaryBuilder) updates) =>
@@ -42,8 +39,7 @@ class _$ProducerSummary extends ProducerSummary {
         productionKwh == other.productionKwh &&
         soldKwh == other.soldKwh &&
         localShare == other.localShare &&
-        commissionEur == other.commissionEur &&
-        netEur == other.netEur;
+        revenueEur == other.revenueEur;
   }
 
   @override
@@ -52,8 +48,7 @@ class _$ProducerSummary extends ProducerSummary {
     _$hash = $jc(_$hash, productionKwh.hashCode);
     _$hash = $jc(_$hash, soldKwh.hashCode);
     _$hash = $jc(_$hash, localShare.hashCode);
-    _$hash = $jc(_$hash, commissionEur.hashCode);
-    _$hash = $jc(_$hash, netEur.hashCode);
+    _$hash = $jc(_$hash, revenueEur.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -64,8 +59,7 @@ class _$ProducerSummary extends ProducerSummary {
           ..add('productionKwh', productionKwh)
           ..add('soldKwh', soldKwh)
           ..add('localShare', localShare)
-          ..add('commissionEur', commissionEur)
-          ..add('netEur', netEur))
+          ..add('revenueEur', revenueEur))
         .toString();
   }
 }
@@ -85,13 +79,9 @@ class ProducerSummaryBuilder implements Builder<ProducerSummary, ProducerSummary
   num? get localShare => _$this._localShare;
   set localShare(num? localShare) => _$this._localShare = localShare;
 
-  String? _commissionEur;
-  String? get commissionEur => _$this._commissionEur;
-  set commissionEur(String? commissionEur) => _$this._commissionEur = commissionEur;
-
-  String? _netEur;
-  String? get netEur => _$this._netEur;
-  set netEur(String? netEur) => _$this._netEur = netEur;
+  String? _revenueEur;
+  String? get revenueEur => _$this._revenueEur;
+  set revenueEur(String? revenueEur) => _$this._revenueEur = revenueEur;
 
   ProducerSummaryBuilder() {
     ProducerSummary._defaults(this);
@@ -103,8 +93,7 @@ class ProducerSummaryBuilder implements Builder<ProducerSummary, ProducerSummary
       _productionKwh = $v.productionKwh;
       _soldKwh = $v.soldKwh;
       _localShare = $v.localShare;
-      _commissionEur = $v.commissionEur;
-      _netEur = $v.netEur;
+      _revenueEur = $v.revenueEur;
       _$v = null;
     }
     return this;
@@ -130,9 +119,8 @@ class ProducerSummaryBuilder implements Builder<ProducerSummary, ProducerSummary
               productionKwh, r'ProducerSummary', 'productionKwh'),
           soldKwh: BuiltValueNullFieldError.checkNotNull(soldKwh, r'ProducerSummary', 'soldKwh'),
           localShare: localShare,
-          commissionEur: BuiltValueNullFieldError.checkNotNull(
-              commissionEur, r'ProducerSummary', 'commissionEur'),
-          netEur: BuiltValueNullFieldError.checkNotNull(netEur, r'ProducerSummary', 'netEur'),
+          revenueEur:
+              BuiltValueNullFieldError.checkNotNull(revenueEur, r'ProducerSummary', 'revenueEur'),
         );
     replace(_$result);
     return _$result;

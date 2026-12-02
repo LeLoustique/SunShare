@@ -21,7 +21,7 @@ def admin():
 
 
 def new_loop(**overrides):
-    data = {"name": "Boucle de test", "price_eur_kwh": "0.18", "commission_eur_kwh": "0.02"}
+    data = {"name": "Boucle de test", "price_eur_kwh": "0.18"}
     response = client.post("/api/v1/admin/loops", json=data | overrides, headers=ADMIN)
     assert response.status_code == 201, response.text
     return response.json()
@@ -64,26 +64,27 @@ def test_creation_avec_valeurs_par_defaut():
 
     assert loop["perimeter_km"] == 2
     assert loop["price_eur_kwh"] == "0.1800"  # montant exact, jamais un flottant
-    assert loop["commission_eur_kwh"] == "0.0200"
+    assert "commission_eur_kwh" not in loop  # SunShare vit de l'abonnement
     assert loop["allocation_mode"] == "dynamic_default"
     assert loop["status"] == "open"
     assert loop["stats"]["member_count"] == 0
 
 
 def test_creation_reservee_a_l_administrateur():
-    data = {"name": "Pirate", "price_eur_kwh": "0.18", "commission_eur_kwh": "0.02"}
+    data = {"name": "Pirate", "price_eur_kwh": "0.18"}
     assert client.post("/api/v1/admin/loops", json=data, headers=user_headers()).status_code == 403
     assert client.post("/api/v1/admin/loops", json=data).status_code == 401
     assert client.get("/api/v1/admin/loops", headers=user_headers()).status_code == 403
 
 
-def test_commission_superieure_au_tarif_refusee():
-    data = {"name": "Boucle", "price_eur_kwh": "0.10", "commission_eur_kwh": "0.10"}
-    assert client.post("/api/v1/admin/loops", json=data, headers=ADMIN).status_code == 422
+def test_tarif_invalide_refuse():
+    for price in ("-0.01", "0.12345", "10"):
+        data = {"name": "Boucle", "price_eur_kwh": price}
+        assert client.post("/api/v1/admin/loops", json=data, headers=ADMIN).status_code == 422
 
     loop = new_loop()
     response = client.patch(
-        f"/api/v1/admin/loops/{loop['id']}", json={"price_eur_kwh": "0.01"}, headers=ADMIN
+        f"/api/v1/admin/loops/{loop['id']}", json={"price_eur_kwh": "-0.01"}, headers=ADMIN
     )
     assert response.status_code == 422
 

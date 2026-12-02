@@ -7,7 +7,7 @@ import '../../core/api_errors.dart';
 import '../../core/format.dart';
 import 'statements_repository.dart';
 
-/// Onglet « Factures » : factures (consommation) et reversements (production) émis, mois par mois.
+/// Onglet « Factures » : factures (consommation) et relevés des ventes (production) émis, mois par mois.
 class StatementsScreen extends ConsumerWidget {
   const StatementsScreen({super.key});
 
@@ -72,10 +72,10 @@ class _StatementTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              formatEuros(statement.netEur),
+              formatEuros(statement.totalEur),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            Text(invoice ? 'à payer' : 'reversés', style: Theme.of(context).textTheme.bodySmall),
+            Text(invoice ? 'à payer' : 'à recevoir', style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
         onTap: () => context.go('/factures/${statement.id}'),

@@ -14,8 +14,6 @@ class _$LoopCreate extends LoopCreate {
   @override
   final String priceEurKwh;
   @override
-  final String commissionEurKwh;
-  @override
   final AllocationMode? allocationMode;
   @override
   final String? enedisOperationId;
@@ -27,7 +25,6 @@ class _$LoopCreate extends LoopCreate {
       {required this.name,
       this.perimeterKm,
       required this.priceEurKwh,
-      required this.commissionEurKwh,
       this.allocationMode,
       this.enedisOperationId})
       : super._();
@@ -45,7 +42,6 @@ class _$LoopCreate extends LoopCreate {
         name == other.name &&
         perimeterKm == other.perimeterKm &&
         priceEurKwh == other.priceEurKwh &&
-        commissionEurKwh == other.commissionEurKwh &&
         allocationMode == other.allocationMode &&
         enedisOperationId == other.enedisOperationId;
   }
@@ -56,7 +52,6 @@ class _$LoopCreate extends LoopCreate {
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, perimeterKm.hashCode);
     _$hash = $jc(_$hash, priceEurKwh.hashCode);
-    _$hash = $jc(_$hash, commissionEurKwh.hashCode);
     _$hash = $jc(_$hash, allocationMode.hashCode);
     _$hash = $jc(_$hash, enedisOperationId.hashCode);
     _$hash = $jf(_$hash);
@@ -69,7 +64,6 @@ class _$LoopCreate extends LoopCreate {
           ..add('name', name)
           ..add('perimeterKm', perimeterKm)
           ..add('priceEurKwh', priceEurKwh)
-          ..add('commissionEurKwh', commissionEurKwh)
           ..add('allocationMode', allocationMode)
           ..add('enedisOperationId', enedisOperationId))
         .toString();
@@ -91,10 +85,6 @@ class LoopCreateBuilder implements Builder<LoopCreate, LoopCreateBuilder> {
   String? get priceEurKwh => _$this._priceEurKwh;
   set priceEurKwh(String? priceEurKwh) => _$this._priceEurKwh = priceEurKwh;
 
-  String? _commissionEurKwh;
-  String? get commissionEurKwh => _$this._commissionEurKwh;
-  set commissionEurKwh(String? commissionEurKwh) => _$this._commissionEurKwh = commissionEurKwh;
-
   AllocationMode? _allocationMode;
   AllocationMode? get allocationMode => _$this._allocationMode;
   set allocationMode(AllocationMode? allocationMode) => _$this._allocationMode = allocationMode;
@@ -113,7 +103,6 @@ class LoopCreateBuilder implements Builder<LoopCreate, LoopCreateBuilder> {
       _name = $v.name;
       _perimeterKm = $v.perimeterKm;
       _priceEurKwh = $v.priceEurKwh;
-      _commissionEurKwh = $v.commissionEurKwh;
       _allocationMode = $v.allocationMode;
       _enedisOperationId = $v.enedisOperationId;
       _$v = null;
@@ -141,8 +130,6 @@ class LoopCreateBuilder implements Builder<LoopCreate, LoopCreateBuilder> {
           perimeterKm: perimeterKm,
           priceEurKwh:
               BuiltValueNullFieldError.checkNotNull(priceEurKwh, r'LoopCreate', 'priceEurKwh'),
-          commissionEurKwh: BuiltValueNullFieldError.checkNotNull(
-              commissionEurKwh, r'LoopCreate', 'commissionEurKwh'),
           allocationMode: allocationMode,
           enedisOperationId: enedisOperationId,
         );

@@ -15,8 +15,7 @@ part 'loop_billing_out.g.dart';
 /// * [loopName]
 /// * [statements]
 /// * [consumersEur]
-/// * [payoutsEur]
-/// * [commissionEur]
+/// * [producersEur]
 @BuiltValue()
 abstract class LoopBillingOut implements Built<LoopBillingOut, LoopBillingOutBuilder> {
   @BuiltValueField(wireName: r'loop_id')
@@ -31,11 +30,8 @@ abstract class LoopBillingOut implements Built<LoopBillingOut, LoopBillingOutBui
   @BuiltValueField(wireName: r'consumers_eur')
   String get consumersEur;
 
-  @BuiltValueField(wireName: r'payouts_eur')
-  String get payoutsEur;
-
-  @BuiltValueField(wireName: r'commission_eur')
-  String get commissionEur;
+  @BuiltValueField(wireName: r'producers_eur')
+  String get producersEur;
 
   LoopBillingOut._();
 
@@ -80,14 +76,9 @@ class _$LoopBillingOutSerializer implements PrimitiveSerializer<LoopBillingOut> 
       object.consumersEur,
       specifiedType: const FullType(String),
     );
-    yield r'payouts_eur';
+    yield r'producers_eur';
     yield serializers.serialize(
-      object.payoutsEur,
-      specifiedType: const FullType(String),
-    );
-    yield r'commission_eur';
-    yield serializers.serialize(
-      object.commissionEur,
+      object.producersEur,
       specifiedType: const FullType(String),
     );
   }
@@ -141,19 +132,12 @@ class _$LoopBillingOutSerializer implements PrimitiveSerializer<LoopBillingOut> 
           ) as String;
           result.consumersEur = valueDes;
           break;
-        case r'payouts_eur':
+        case r'producers_eur':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.payoutsEur = valueDes;
-          break;
-        case r'commission_eur':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.commissionEur = valueDes;
+          result.producersEur = valueDes;
           break;
         default:
           unhandled.add(key);

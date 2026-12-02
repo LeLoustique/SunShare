@@ -64,26 +64,25 @@ def mine(headers):
 
 
 def test_exemple_du_cahier_des_charges():
-    """§8.3 : 142,5 kWh à 0,18 € avec 0,02 € de commission."""
-    assert consumer_amounts(D("142.5"), D("0.18"), D(0)).gross == D("25.65")
-    paid_out = producer_amounts(D("142.5"), D("0.18"), D("0.02"))
-    assert paid_out.gross == D("25.65")
-    assert (paid_out.commission, paid_out.net) == (D("2.85"), D("22.80"))
+    """§8.3 : 142,5 kWh à 0,18 €, sans commission : le producteur reçoit ce que paie le consommateur."""
+    assert consumer_amounts(D("142.5"), D("0.18"), D(0)).total == D("25.65")
+    sold = producer_amounts(D("142.5"), D("0.18"))
+    assert (sold.energy, sold.network_fee, sold.total) == (D("25.65"), D("0.00"), D("25.65"))
 
 
-def test_un_seul_arrondi_et_brut_egal_commission_plus_net():
+def test_un_seul_arrondi_sur_le_total():
     # 0,333333 kWh × 0,18 € = 0,05999994 € → 0,06 € (un arrondi, sur le total)
-    assert consumer_amounts(D("0.333333"), D("0.18"), D(0)).gross == D("0.06")
-    amounts = producer_amounts(D("12.345678"), D("0.1777"), D("0.0333"))
-    assert amounts.gross == amounts.commission + amounts.net
-    assert (amounts.gross, amounts.commission) == (D("2.19"), D("0.41"))
+    assert consumer_amounts(D("0.333333"), D("0.18"), D(0)).total == D("0.06")
+    # 12,345678 × 0,1777 = 2,19382698… → 2,19 €
+    assert producer_amounts(D("12.345678"), D("0.1777")).total == D("2.19")
 
 
 def test_turpe_eventuel_ajoute_a_la_facture():
     amounts = consumer_amounts(D("142.5"), D("0.18"), D("0.01"))
-    # 1,425 € → 1,43 € (arrondi commercial) ; brut = net = montant dû
-    assert (amounts.network_fee, amounts.gross, amounts.net) == (D("1.43"), D("27.08"), D("27.08"))
-    assert amounts.commission == D("0.00")
+    # 1,425 € → 1,43 € (arrondi commercial) ; total = énergie + acheminement
+    assert (amounts.energy, amounts.network_fee, amounts.total) == (
+        D("25.65"), D("1.43"), D("27.08"),
+    )
 
 
 # --- Brouillons ----------------------------------------------------------------------------------
@@ -96,16 +95,15 @@ def test_brouillons_du_mois(admin):
     summary = next(item for item in report["loops"] if item["loop_id"] == loop["loop_id"])
     assert summary["statements"] == 3
     assert summary["consumers_eur"] == "27.45"  # 25,65 + 1,80
-    assert summary["payouts_eur"] == "24.40"  # 152,5 kWh × 0,16
-    assert summary["commission_eur"] == "3.05"
+    assert summary["producers_eur"] == "27.45"  # 152,5 kWh × 0,18 : aucune commission
 
     statements = client.get(
         "/api/v1/admin/billing/statements",
         params={"month": "2027-01", "loop_id": loop["loop_id"]},
         headers=admin,
     ).json()
-    by_kind = {(s["direction"], s["net_eur"]) for s in statements}
-    assert by_kind == {("consumption", "25.65"), ("consumption", "1.80"), ("production", "24.40")}
+    by_kind = {(s["direction"], s["total_eur"]) for s in statements}
+    assert by_kind == {("consumption", "25.65"), ("consumption", "1.80"), ("production", "27.45")}
     assert all(s["status"] == "draft" and s["number"] is None for s in statements)
     # Brouillons invisibles des participants
     assert mine(loop["a"]) == []
@@ -140,7 +138,7 @@ def test_la_simulation_n_est_jamais_facturee(admin):
     assert any("aucune énergie publiée par Enedis" in reason for reason in report["skipped"])
 
 
-def test_un_utilisateur_mixte_recoit_facture_et_reversement(admin):
+def test_un_utilisateur_mixte_recoit_facture_et_releve_des_ventes(admin):
     loop_id, members = loop_with_members(admin, [("production", 0), ("consumption", 0.2)])
     (headers, producer), (_, consumer) = members
     # Le compteur de consommation appartient au même utilisateur que les panneaux
@@ -176,11 +174,11 @@ def test_emission_numerotee_sans_trou_et_visible(admin):
     assert numbers == list(range(first, last + 1))
 
     (bill,) = mine(loop["a"])
-    assert (bill["status"], bill["period"], bill["net_eur"]) == ("issued", "2027-05", "25.65")
+    assert (bill["status"], bill["period"], bill["total_eur"]) == ("issued", "2027-05", "25.65")
     assert bill["price_eur_kwh"] == "0.1800"
-    (payout,) = mine(loop["producer"])
-    assert (payout["gross_eur"], payout["commission_eur"], payout["net_eur"]) == (
-        "27.45", "3.05", "24.40",
+    (sales,) = mine(loop["producer"])
+    assert (sales["energy_eur"], sales["network_fee_eur"], sales["total_eur"]) == (
+        "27.45", "0.00", "27.45",
     )
 
 

@@ -26,17 +26,13 @@ class _$StatementOut extends StatementOut {
   @override
   final String priceEurKwh;
   @override
-  final String commissionEurKwh;
-  @override
   final String networkFeeEurKwh;
   @override
-  final String grossEur;
+  final String energyEur;
   @override
   final String networkFeeEur;
   @override
-  final String commissionEur;
-  @override
-  final String netEur;
+  final String totalEur;
   @override
   final DateTime? issuedAt;
 
@@ -53,12 +49,10 @@ class _$StatementOut extends StatementOut {
       required this.status,
       required this.kwh,
       required this.priceEurKwh,
-      required this.commissionEurKwh,
       required this.networkFeeEurKwh,
-      required this.grossEur,
+      required this.energyEur,
       required this.networkFeeEur,
-      required this.commissionEur,
-      required this.netEur,
+      required this.totalEur,
       this.issuedAt})
       : super._();
   @override
@@ -81,12 +75,10 @@ class _$StatementOut extends StatementOut {
         status == other.status &&
         kwh == other.kwh &&
         priceEurKwh == other.priceEurKwh &&
-        commissionEurKwh == other.commissionEurKwh &&
         networkFeeEurKwh == other.networkFeeEurKwh &&
-        grossEur == other.grossEur &&
+        energyEur == other.energyEur &&
         networkFeeEur == other.networkFeeEur &&
-        commissionEur == other.commissionEur &&
-        netEur == other.netEur &&
+        totalEur == other.totalEur &&
         issuedAt == other.issuedAt;
   }
 
@@ -102,12 +94,10 @@ class _$StatementOut extends StatementOut {
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, kwh.hashCode);
     _$hash = $jc(_$hash, priceEurKwh.hashCode);
-    _$hash = $jc(_$hash, commissionEurKwh.hashCode);
     _$hash = $jc(_$hash, networkFeeEurKwh.hashCode);
-    _$hash = $jc(_$hash, grossEur.hashCode);
+    _$hash = $jc(_$hash, energyEur.hashCode);
     _$hash = $jc(_$hash, networkFeeEur.hashCode);
-    _$hash = $jc(_$hash, commissionEur.hashCode);
-    _$hash = $jc(_$hash, netEur.hashCode);
+    _$hash = $jc(_$hash, totalEur.hashCode);
     _$hash = $jc(_$hash, issuedAt.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -125,12 +115,10 @@ class _$StatementOut extends StatementOut {
           ..add('status', status)
           ..add('kwh', kwh)
           ..add('priceEurKwh', priceEurKwh)
-          ..add('commissionEurKwh', commissionEurKwh)
           ..add('networkFeeEurKwh', networkFeeEurKwh)
-          ..add('grossEur', grossEur)
+          ..add('energyEur', energyEur)
           ..add('networkFeeEur', networkFeeEur)
-          ..add('commissionEur', commissionEur)
-          ..add('netEur', netEur)
+          ..add('totalEur', totalEur)
           ..add('issuedAt', issuedAt))
         .toString();
   }
@@ -175,29 +163,21 @@ class StatementOutBuilder implements Builder<StatementOut, StatementOutBuilder> 
   String? get priceEurKwh => _$this._priceEurKwh;
   set priceEurKwh(String? priceEurKwh) => _$this._priceEurKwh = priceEurKwh;
 
-  String? _commissionEurKwh;
-  String? get commissionEurKwh => _$this._commissionEurKwh;
-  set commissionEurKwh(String? commissionEurKwh) => _$this._commissionEurKwh = commissionEurKwh;
-
   String? _networkFeeEurKwh;
   String? get networkFeeEurKwh => _$this._networkFeeEurKwh;
   set networkFeeEurKwh(String? networkFeeEurKwh) => _$this._networkFeeEurKwh = networkFeeEurKwh;
 
-  String? _grossEur;
-  String? get grossEur => _$this._grossEur;
-  set grossEur(String? grossEur) => _$this._grossEur = grossEur;
+  String? _energyEur;
+  String? get energyEur => _$this._energyEur;
+  set energyEur(String? energyEur) => _$this._energyEur = energyEur;
 
   String? _networkFeeEur;
   String? get networkFeeEur => _$this._networkFeeEur;
   set networkFeeEur(String? networkFeeEur) => _$this._networkFeeEur = networkFeeEur;
 
-  String? _commissionEur;
-  String? get commissionEur => _$this._commissionEur;
-  set commissionEur(String? commissionEur) => _$this._commissionEur = commissionEur;
-
-  String? _netEur;
-  String? get netEur => _$this._netEur;
-  set netEur(String? netEur) => _$this._netEur = netEur;
+  String? _totalEur;
+  String? get totalEur => _$this._totalEur;
+  set totalEur(String? totalEur) => _$this._totalEur = totalEur;
 
   DateTime? _issuedAt;
   DateTime? get issuedAt => _$this._issuedAt;
@@ -219,12 +199,10 @@ class StatementOutBuilder implements Builder<StatementOut, StatementOutBuilder> 
       _status = $v.status;
       _kwh = $v.kwh;
       _priceEurKwh = $v.priceEurKwh;
-      _commissionEurKwh = $v.commissionEurKwh;
       _networkFeeEurKwh = $v.networkFeeEurKwh;
-      _grossEur = $v.grossEur;
+      _energyEur = $v.energyEur;
       _networkFeeEur = $v.networkFeeEur;
-      _commissionEur = $v.commissionEur;
-      _netEur = $v.netEur;
+      _totalEur = $v.totalEur;
       _issuedAt = $v.issuedAt;
       _$v = null;
     }
@@ -257,16 +235,12 @@ class StatementOutBuilder implements Builder<StatementOut, StatementOutBuilder> 
           kwh: BuiltValueNullFieldError.checkNotNull(kwh, r'StatementOut', 'kwh'),
           priceEurKwh:
               BuiltValueNullFieldError.checkNotNull(priceEurKwh, r'StatementOut', 'priceEurKwh'),
-          commissionEurKwh: BuiltValueNullFieldError.checkNotNull(
-              commissionEurKwh, r'StatementOut', 'commissionEurKwh'),
           networkFeeEurKwh: BuiltValueNullFieldError.checkNotNull(
               networkFeeEurKwh, r'StatementOut', 'networkFeeEurKwh'),
-          grossEur: BuiltValueNullFieldError.checkNotNull(grossEur, r'StatementOut', 'grossEur'),
+          energyEur: BuiltValueNullFieldError.checkNotNull(energyEur, r'StatementOut', 'energyEur'),
           networkFeeEur: BuiltValueNullFieldError.checkNotNull(
               networkFeeEur, r'StatementOut', 'networkFeeEur'),
-          commissionEur: BuiltValueNullFieldError.checkNotNull(
-              commissionEur, r'StatementOut', 'commissionEur'),
-          netEur: BuiltValueNullFieldError.checkNotNull(netEur, r'StatementOut', 'netEur'),
+          totalEur: BuiltValueNullFieldError.checkNotNull(totalEur, r'StatementOut', 'totalEur'),
           issuedAt: issuedAt,
         );
     replace(_$result);

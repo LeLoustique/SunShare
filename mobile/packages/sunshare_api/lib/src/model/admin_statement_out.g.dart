@@ -26,17 +26,13 @@ class _$AdminStatementOut extends AdminStatementOut {
   @override
   final String priceEurKwh;
   @override
-  final String commissionEurKwh;
-  @override
   final String networkFeeEurKwh;
   @override
-  final String grossEur;
+  final String energyEur;
   @override
   final String networkFeeEur;
   @override
-  final String commissionEur;
-  @override
-  final String netEur;
+  final String totalEur;
   @override
   final DateTime? issuedAt;
   @override
@@ -59,12 +55,10 @@ class _$AdminStatementOut extends AdminStatementOut {
       required this.status,
       required this.kwh,
       required this.priceEurKwh,
-      required this.commissionEurKwh,
       required this.networkFeeEurKwh,
-      required this.grossEur,
+      required this.energyEur,
       required this.networkFeeEur,
-      required this.commissionEur,
-      required this.netEur,
+      required this.totalEur,
       this.issuedAt,
       required this.firstName,
       required this.lastName,
@@ -90,12 +84,10 @@ class _$AdminStatementOut extends AdminStatementOut {
         status == other.status &&
         kwh == other.kwh &&
         priceEurKwh == other.priceEurKwh &&
-        commissionEurKwh == other.commissionEurKwh &&
         networkFeeEurKwh == other.networkFeeEurKwh &&
-        grossEur == other.grossEur &&
+        energyEur == other.energyEur &&
         networkFeeEur == other.networkFeeEur &&
-        commissionEur == other.commissionEur &&
-        netEur == other.netEur &&
+        totalEur == other.totalEur &&
         issuedAt == other.issuedAt &&
         firstName == other.firstName &&
         lastName == other.lastName &&
@@ -114,12 +106,10 @@ class _$AdminStatementOut extends AdminStatementOut {
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, kwh.hashCode);
     _$hash = $jc(_$hash, priceEurKwh.hashCode);
-    _$hash = $jc(_$hash, commissionEurKwh.hashCode);
     _$hash = $jc(_$hash, networkFeeEurKwh.hashCode);
-    _$hash = $jc(_$hash, grossEur.hashCode);
+    _$hash = $jc(_$hash, energyEur.hashCode);
     _$hash = $jc(_$hash, networkFeeEur.hashCode);
-    _$hash = $jc(_$hash, commissionEur.hashCode);
-    _$hash = $jc(_$hash, netEur.hashCode);
+    _$hash = $jc(_$hash, totalEur.hashCode);
     _$hash = $jc(_$hash, issuedAt.hashCode);
     _$hash = $jc(_$hash, firstName.hashCode);
     _$hash = $jc(_$hash, lastName.hashCode);
@@ -140,12 +130,10 @@ class _$AdminStatementOut extends AdminStatementOut {
           ..add('status', status)
           ..add('kwh', kwh)
           ..add('priceEurKwh', priceEurKwh)
-          ..add('commissionEurKwh', commissionEurKwh)
           ..add('networkFeeEurKwh', networkFeeEurKwh)
-          ..add('grossEur', grossEur)
+          ..add('energyEur', energyEur)
           ..add('networkFeeEur', networkFeeEur)
-          ..add('commissionEur', commissionEur)
-          ..add('netEur', netEur)
+          ..add('totalEur', totalEur)
           ..add('issuedAt', issuedAt)
           ..add('firstName', firstName)
           ..add('lastName', lastName)
@@ -193,29 +181,21 @@ class AdminStatementOutBuilder implements Builder<AdminStatementOut, AdminStatem
   String? get priceEurKwh => _$this._priceEurKwh;
   set priceEurKwh(String? priceEurKwh) => _$this._priceEurKwh = priceEurKwh;
 
-  String? _commissionEurKwh;
-  String? get commissionEurKwh => _$this._commissionEurKwh;
-  set commissionEurKwh(String? commissionEurKwh) => _$this._commissionEurKwh = commissionEurKwh;
-
   String? _networkFeeEurKwh;
   String? get networkFeeEurKwh => _$this._networkFeeEurKwh;
   set networkFeeEurKwh(String? networkFeeEurKwh) => _$this._networkFeeEurKwh = networkFeeEurKwh;
 
-  String? _grossEur;
-  String? get grossEur => _$this._grossEur;
-  set grossEur(String? grossEur) => _$this._grossEur = grossEur;
+  String? _energyEur;
+  String? get energyEur => _$this._energyEur;
+  set energyEur(String? energyEur) => _$this._energyEur = energyEur;
 
   String? _networkFeeEur;
   String? get networkFeeEur => _$this._networkFeeEur;
   set networkFeeEur(String? networkFeeEur) => _$this._networkFeeEur = networkFeeEur;
 
-  String? _commissionEur;
-  String? get commissionEur => _$this._commissionEur;
-  set commissionEur(String? commissionEur) => _$this._commissionEur = commissionEur;
-
-  String? _netEur;
-  String? get netEur => _$this._netEur;
-  set netEur(String? netEur) => _$this._netEur = netEur;
+  String? _totalEur;
+  String? get totalEur => _$this._totalEur;
+  set totalEur(String? totalEur) => _$this._totalEur = totalEur;
 
   DateTime? _issuedAt;
   DateTime? get issuedAt => _$this._issuedAt;
@@ -249,12 +229,10 @@ class AdminStatementOutBuilder implements Builder<AdminStatementOut, AdminStatem
       _status = $v.status;
       _kwh = $v.kwh;
       _priceEurKwh = $v.priceEurKwh;
-      _commissionEurKwh = $v.commissionEurKwh;
       _networkFeeEurKwh = $v.networkFeeEurKwh;
-      _grossEur = $v.grossEur;
+      _energyEur = $v.energyEur;
       _networkFeeEur = $v.networkFeeEur;
-      _commissionEur = $v.commissionEur;
-      _netEur = $v.netEur;
+      _totalEur = $v.totalEur;
       _issuedAt = $v.issuedAt;
       _firstName = $v.firstName;
       _lastName = $v.lastName;
@@ -292,17 +270,14 @@ class AdminStatementOutBuilder implements Builder<AdminStatementOut, AdminStatem
           kwh: BuiltValueNullFieldError.checkNotNull(kwh, r'AdminStatementOut', 'kwh'),
           priceEurKwh: BuiltValueNullFieldError.checkNotNull(
               priceEurKwh, r'AdminStatementOut', 'priceEurKwh'),
-          commissionEurKwh: BuiltValueNullFieldError.checkNotNull(
-              commissionEurKwh, r'AdminStatementOut', 'commissionEurKwh'),
           networkFeeEurKwh: BuiltValueNullFieldError.checkNotNull(
               networkFeeEurKwh, r'AdminStatementOut', 'networkFeeEurKwh'),
-          grossEur:
-              BuiltValueNullFieldError.checkNotNull(grossEur, r'AdminStatementOut', 'grossEur'),
+          energyEur:
+              BuiltValueNullFieldError.checkNotNull(energyEur, r'AdminStatementOut', 'energyEur'),
           networkFeeEur: BuiltValueNullFieldError.checkNotNull(
               networkFeeEur, r'AdminStatementOut', 'networkFeeEur'),
-          commissionEur: BuiltValueNullFieldError.checkNotNull(
-              commissionEur, r'AdminStatementOut', 'commissionEur'),
-          netEur: BuiltValueNullFieldError.checkNotNull(netEur, r'AdminStatementOut', 'netEur'),
+          totalEur:
+              BuiltValueNullFieldError.checkNotNull(totalEur, r'AdminStatementOut', 'totalEur'),
           issuedAt: issuedAt,
           firstName:
               BuiltValueNullFieldError.checkNotNull(firstName, r'AdminStatementOut', 'firstName'),

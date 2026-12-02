@@ -29,8 +29,7 @@ final producerFigures = ProducerSummary((b) => b
   ..productionKwh = 300
   ..soldKwh = 142.5
   ..localShare = 0.475
-  ..commissionEur = '2.85'
-  ..netEur = '22.80');
+  ..revenueEur = '25.65');
 
 /// Journée d'un consommateur au pas de 15 min : 1 kW toute la journée (24 kWh), dont 0,125 kWh
 /// local par pas de 12 h à 16 h (16 pas, 2 kWh).
@@ -87,18 +86,18 @@ void main() {
     expect(find.text('Montant estimé : 25,65 €'), findsOneWidget);
     expect(find.text('7,4 kg'), findsOneWidget);
     expect(find.text('Données jusqu’au 27/10/2026'), findsOneWidget);
-    expect(find.textContaining('Revenu net'), findsNothing);
+    expect(find.textContaining('Revenu'), findsNothing);
   });
 
-  testWidgets('producteur, données Enedis : revenu net du mois, sans bandeau', (tester) async {
+  testWidgets('producteur, données Enedis : revenu du mois, sans commission', (tester) async {
     await openDashboard(
       tester,
       monthData: month(producer: producerFigures, source: DataSource.enedis),
     );
 
     expect(find.textContaining('Estimation'), findsNothing);
-    expect(find.text('Revenu net du mois : 22,80 €'), findsOneWidget);
-    expect(find.text('Après 2,85 € de commission'), findsOneWidget);
+    expect(find.text('Revenu du mois : 25,65 €'), findsOneWidget);
+    expect(find.textContaining('commission'), findsNothing);
     expect(find.text('vendus dans la boucle'), findsOneWidget);
   });
 

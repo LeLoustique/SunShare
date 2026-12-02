@@ -94,9 +94,7 @@ class _LoopTile extends StatelessWidget {
                 '${loop.stats.memberCount} membre${loop.stats.memberCount > 1 ? 's' : ''}'
                 '${loop.pendingCount > 0 ? ' · ${loop.pendingCount} demande${loop.pendingCount > 1 ? 's' : ''} en attente' : ''}',
               ),
-              Text(
-                'Tarif ${formatPrice(loop.priceEurKwh)} · commission ${formatPrice(loop.commissionEurKwh)}',
-              ),
+              Text('Tarif ${formatPrice(loop.priceEurKwh)}'),
               Text(
                 'Étendue ${formatKm(loop.stats.diameterKm)} sur ${formatKm(loop.perimeterKm)}',
               ),

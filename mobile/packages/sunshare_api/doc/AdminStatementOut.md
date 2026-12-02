@@ -17,12 +17,10 @@ Name | Type | Description | Notes
 **status** | [**StatementStatus**](StatementStatus.md) |  | 
 **kwh** | **num** |  | 
 **priceEurKwh** | **String** |  | 
-**commissionEurKwh** | **String** |  | 
 **networkFeeEurKwh** | **String** |  | 
-**grossEur** | **String** |  | 
+**energyEur** | **String** |  | 
 **networkFeeEur** | **String** |  | 
-**commissionEur** | **String** |  | 
-**netEur** | **String** |  | 
+**totalEur** | **String** |  | 
 **issuedAt** | [**DateTime**](DateTime.md) |  | 
 **firstName** | **String** |  | 
 **lastName** | **String** |  | 

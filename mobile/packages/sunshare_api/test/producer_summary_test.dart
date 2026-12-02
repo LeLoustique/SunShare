@@ -22,13 +22,8 @@ void main() {
       // TODO
     });
 
-    // String commissionEur
-    test('to test the property `commissionEur`', () async {
-      // TODO
-    });
-
-    // String netEur
-    test('to test the property `netEur`', () async {
+    // String revenueEur
+    test('to test the property `revenueEur`', () async {
       // TODO
     });
 

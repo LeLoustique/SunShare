@@ -14,7 +14,6 @@ Name | Type | Description | Notes
 **priceEurKwh** | **String** |  | 
 **status** | [**LoopStatus**](LoopStatus.md) |  | 
 **stats** | [**LoopStats**](LoopStats.md) |  | 
-**commissionEurKwh** | **String** |  | 
 **allocationMode** | [**AllocationMode**](AllocationMode.md) |  | 
 **enedisOperationId** | **String** |  | 
 **pendingCount** | **int** |  | 

@@ -7,12 +7,11 @@ import 'package:sunshare_api/sunshare_api.dart';
 import 'helpers.dart';
 
 final invoice = statementOut();
-final payout = statementOut(
+final sales = statementOut(
   id: 'releve-2',
   number: 'SS-2026-000002',
   direction: MeterDirection.production,
-  commission: '2.85',
-  net: '22.80',
+  total: '27.45',
 );
 
 Future<FakeStatementsRepository> openStatements(
@@ -51,15 +50,15 @@ void main() {
       expect(find.textContaining('Aucune facture pour le moment'), findsOneWidget);
     });
 
-    testWidgets('liste : factures à payer et reversements', (tester) async {
-      await openStatements(tester, [invoice, payout]);
+    testWidgets('liste : factures à payer et ventes à recevoir', (tester) async {
+      await openStatements(tester, [invoice, sales]);
 
       expect(find.text('Facture — octobre 2026'), findsOneWidget);
-      expect(find.text('Reversement — octobre 2026'), findsOneWidget);
+      expect(find.text('Ventes — octobre 2026'), findsOneWidget);
       expect(find.text('25,65 €'), findsOneWidget);
       expect(find.text('à payer'), findsOneWidget);
-      expect(find.text('22,80 €'), findsOneWidget);
-      expect(find.text('reversés'), findsOneWidget);
+      expect(find.text('27,45 €'), findsOneWidget);
+      expect(find.text('à recevoir'), findsOneWidget);
     });
 
     testWidgets('détail d’une facture et ouverture du PDF', (tester) async {
@@ -79,17 +78,17 @@ void main() {
       expect(repository.opened, ['SS-2026-000001.pdf']);
     });
 
-    testWidgets('détail d’un reversement : brut, commission, net', (tester) async {
-      await openStatements(tester, [payout]);
+    testWidgets('détail d’un relevé des ventes : total à recevoir, sans commission', (tester) async {
+      await openStatements(tester, [sales]);
 
-      await tester.tap(find.text('Reversement — octobre 2026'));
+      await tester.tap(find.text('Ventes — octobre 2026'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Montant brut'), findsOneWidget);
-      expect(find.text('Commission (0,02 €/kWh)'), findsOneWidget);
-      expect(find.text('-2,85 €'), findsOneWidget);
-      expect(find.text('Net reversé'), findsOneWidget);
-      expect(find.text('22,80 €'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Ventes SS-2026-000002'), findsOneWidget);
+      expect(find.text('Énergie vendue dans la boucle'), findsOneWidget);
+      expect(find.text('Total à recevoir'), findsOneWidget);
+      expect(find.text('27,45 €'), findsOneWidget);
+      expect(find.textContaining('Commission'), findsNothing);
     });
   });
 
@@ -120,7 +119,7 @@ void main() {
       expect(admin.billingRuns, [period]);
       expect(find.textContaining('Saint-Leu : 2 relevé(s)'), findsOneWidget);
       expect(find.text('Facture — Alex Durand'), findsOneWidget);
-      expect(find.text('Reversement — Camille Durand'), findsOneWidget);
+      expect(find.text('Ventes — Camille Durand'), findsOneWidget);
       expect(find.text('Aperçu PDF'), findsNWidgets(2));
 
       await tester.tap(find.text('Émettre 2 brouillons'));

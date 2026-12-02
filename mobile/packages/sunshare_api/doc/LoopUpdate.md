@@ -11,7 +11,6 @@ Name | Type | Description | Notes
 **name** | **String** |  | [optional] 
 **perimeterKm** | **num** |  | [optional] 
 **priceEurKwh** | **String** |  | [optional] 
-**commissionEurKwh** | **String** |  | [optional] 
 **allocationMode** | [**AllocationMode**](AllocationMode.md) |  | [optional] 
 **status** | [**LoopStatus**](LoopStatus.md) |  | [optional] 
 **enedisOperationId** | **String** |  | [optional] 

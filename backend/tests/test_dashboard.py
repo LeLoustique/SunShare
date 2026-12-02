@@ -142,15 +142,13 @@ def test_mois_d_un_producteur(loop):
         sold = allocated(db, producer=meter, first=DAY1, last=DAY2)
     assert producer["sold_kwh"] == pytest.approx(float(sold), abs=1e-3)
     assert 0 < producer["local_share"] <= 1
-    commission = to_cents(sold * Decimal("0.02"))
-    assert producer["commission_eur"] == str(commission)
-    # Même règle que le relevé de reversement : net = brut − commission
-    assert producer["net_eur"] == str(to_cents(sold * Decimal("0.18")) - commission)
+    # Même règle que le relevé des ventes : kWh vendus × tarif, sans commission
+    assert producer["revenue_eur"] == str(to_cents(sold * Decimal("0.18")))
 
 
 def test_exemple_du_cahier_des_charges(admin):
-    """§8.3 : 142,5 kWh à 0,18 € avec 0,02 € de commission → 25,65 € payés, 2,85 € de commission,
-    22,80 € reversés ; 7,4 kg de CO2 évités. Données Enedis saisies à la main (novembre)."""
+    """§8.3 : 142,5 kWh à 0,18 € → 25,65 € payés par le consommateur et reçus par le producteur
+    (aucune commission) ; 7,4 kg de CO2 évités. Données Enedis saisies à la main (novembre)."""
     loop_id, ((p_headers, producer), (c_headers, consumer)) = loop_with_members(
         admin, [("production", 0), ("consumption", 0.2)]
     )
@@ -169,8 +167,7 @@ def test_exemple_du_cahier_des_charges(admin):
     assert consumer_month["data_source"] == "enedis"
     assert consumer_month["consumer"]["local_kwh"] == 142.5
     assert consumer_month["consumer"]["amount_eur"] == "25.65"
-    assert producer_month["producer"]["commission_eur"] == "2.85"
-    assert producer_month["producer"]["net_eur"] == "22.80"
+    assert producer_month["producer"]["revenue_eur"] == "25.65"
     assert consumer_month["co2_avoided_kg"] == 7.4
 
 

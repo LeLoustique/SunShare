@@ -32,12 +32,10 @@ FACTURE = StatementDocument(
     prms=["12345678901234"],
     kwh=D("142.5"),
     price_eur_kwh=D("0.18"),
-    commission_eur_kwh=D("0.02"),
     network_fee_eur_kwh=D(0),
-    gross_eur=D("25.65"),
+    energy_eur=D("25.65"),
     network_fee_eur=D("0.00"),
-    commission_eur=D("0.00"),
-    net_eur=D("25.65"),
+    total_eur=D("25.65"),
 )
 
 
@@ -66,20 +64,18 @@ def test_facture():
 
 def test_turpe_eventuel():
     text = text_of(render(document(
-        network_fee_eur_kwh=D("0.01"), network_fee_eur=D("1.43"), gross_eur=D("27.08"),
-        net_eur=D("27.08"),
+        network_fee_eur_kwh=D("0.01"), network_fee_eur=D("1.43"), total_eur=D("27.08"),
     )))
     assert "Acheminement (TURPE)" in text
     assert "1,43 €" in text and "27,08 €" in text
 
 
-def test_releve_de_reversement():
-    text = text_of(render(document(
-        direction=MeterDirection.production, commission_eur=D("2.85"), net_eur=D("22.80"),
-    )))
-    for expected in ("RELEVÉ DE REVERSEMENT", "Énergie vendue dans la boucle", "Commission SunShare",
-                     "-2,85 €", "Net reversé", "22,80 €"):
+def test_releve_des_ventes():
+    text = text_of(render(document(direction=MeterDirection.production)))
+    for expected in ("RELEVÉ DES VENTES", "Énergie vendue dans la boucle", "Total à recevoir",
+                     "25,65 €"):
         assert expected in text, expected
+    assert "Commission" not in text
 
 
 def test_brouillon_filigrane():

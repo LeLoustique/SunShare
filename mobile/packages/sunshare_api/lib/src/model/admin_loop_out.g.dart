@@ -20,8 +20,6 @@ class _$AdminLoopOut extends AdminLoopOut {
   @override
   final LoopStats stats;
   @override
-  final String commissionEurKwh;
-  @override
   final AllocationMode allocationMode;
   @override
   final String? enedisOperationId;
@@ -40,7 +38,6 @@ class _$AdminLoopOut extends AdminLoopOut {
       required this.priceEurKwh,
       required this.status,
       required this.stats,
-      required this.commissionEurKwh,
       required this.allocationMode,
       this.enedisOperationId,
       required this.pendingCount,
@@ -63,7 +60,6 @@ class _$AdminLoopOut extends AdminLoopOut {
         priceEurKwh == other.priceEurKwh &&
         status == other.status &&
         stats == other.stats &&
-        commissionEurKwh == other.commissionEurKwh &&
         allocationMode == other.allocationMode &&
         enedisOperationId == other.enedisOperationId &&
         pendingCount == other.pendingCount &&
@@ -79,7 +75,6 @@ class _$AdminLoopOut extends AdminLoopOut {
     _$hash = $jc(_$hash, priceEurKwh.hashCode);
     _$hash = $jc(_$hash, status.hashCode);
     _$hash = $jc(_$hash, stats.hashCode);
-    _$hash = $jc(_$hash, commissionEurKwh.hashCode);
     _$hash = $jc(_$hash, allocationMode.hashCode);
     _$hash = $jc(_$hash, enedisOperationId.hashCode);
     _$hash = $jc(_$hash, pendingCount.hashCode);
@@ -97,7 +92,6 @@ class _$AdminLoopOut extends AdminLoopOut {
           ..add('priceEurKwh', priceEurKwh)
           ..add('status', status)
           ..add('stats', stats)
-          ..add('commissionEurKwh', commissionEurKwh)
           ..add('allocationMode', allocationMode)
           ..add('enedisOperationId', enedisOperationId)
           ..add('pendingCount', pendingCount)
@@ -133,10 +127,6 @@ class AdminLoopOutBuilder implements Builder<AdminLoopOut, AdminLoopOutBuilder> 
   LoopStatsBuilder get stats => _$this._stats ??= LoopStatsBuilder();
   set stats(LoopStatsBuilder? stats) => _$this._stats = stats;
 
-  String? _commissionEurKwh;
-  String? get commissionEurKwh => _$this._commissionEurKwh;
-  set commissionEurKwh(String? commissionEurKwh) => _$this._commissionEurKwh = commissionEurKwh;
-
   AllocationMode? _allocationMode;
   AllocationMode? get allocationMode => _$this._allocationMode;
   set allocationMode(AllocationMode? allocationMode) => _$this._allocationMode = allocationMode;
@@ -166,7 +156,6 @@ class AdminLoopOutBuilder implements Builder<AdminLoopOut, AdminLoopOutBuilder> 
       _priceEurKwh = $v.priceEurKwh;
       _status = $v.status;
       _stats = $v.stats.toBuilder();
-      _commissionEurKwh = $v.commissionEurKwh;
       _allocationMode = $v.allocationMode;
       _enedisOperationId = $v.enedisOperationId;
       _pendingCount = $v.pendingCount;
@@ -202,8 +191,6 @@ class AdminLoopOutBuilder implements Builder<AdminLoopOut, AdminLoopOutBuilder> 
                 BuiltValueNullFieldError.checkNotNull(priceEurKwh, r'AdminLoopOut', 'priceEurKwh'),
             status: BuiltValueNullFieldError.checkNotNull(status, r'AdminLoopOut', 'status'),
             stats: stats.build(),
-            commissionEurKwh: BuiltValueNullFieldError.checkNotNull(
-                commissionEurKwh, r'AdminLoopOut', 'commissionEurKwh'),
             allocationMode: BuiltValueNullFieldError.checkNotNull(
                 allocationMode, r'AdminLoopOut', 'allocationMode'),
             enedisOperationId: enedisOperationId,

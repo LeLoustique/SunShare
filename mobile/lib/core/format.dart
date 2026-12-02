@@ -45,13 +45,6 @@ String? parseEurPerKwh(String input) {
   return decimals == null ? match.group(1)! : '${match.group(1)}.$decimals';
 }
 
-/// Tarif en dix-millièmes d'euro (entier exact) pour comparer deux tarifs sans flottant.
-int eurPerKwhUnits(String eurPerKwh) {
-  final parts = eurPerKwh.split('.');
-  final decimals = (parts.length > 1 ? parts[1] : '').padRight(4, '0');
-  return int.parse(parts[0]) * 10000 + int.parse(decimals);
-}
-
 /// Saisie d'un tarif existant dans un formulaire : « 0.1800 » → « 0,18 ».
 String priceInput(String eurPerKwh) => formatPrice(eurPerKwh).replaceAll(' €/kWh', '');
 

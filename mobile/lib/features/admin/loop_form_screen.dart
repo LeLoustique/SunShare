@@ -49,9 +49,6 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
   late final _price = TextEditingController(
     text: widget.loop == null ? '' : priceInput(widget.loop!.priceEurKwh),
   );
-  late final _commission = TextEditingController(
-    text: widget.loop == null ? '' : priceInput(widget.loop!.commissionEurKwh),
-  );
   late final _enedisId = TextEditingController(text: widget.loop?.enedisOperationId);
   late int _perimeter = widget.loop?.perimeterKm.round() ?? 2;
   late AllocationMode _allocation = widget.loop?.allocationMode ?? AllocationMode.dynamicDefault;
@@ -63,7 +60,7 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
 
   @override
   void dispose() {
-    for (final c in [_name, _price, _commission, _enedisId]) {
+    for (final c in [_name, _price, _enedisId]) {
       c.dispose();
     }
     super.dispose();
@@ -71,16 +68,6 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
 
   String? _validatePrice(String? value) =>
       parseEurPerKwh(value ?? '') == null ? 'Montant en €/kWh, 4 décimales au plus (ex. 0,18)' : null;
-
-  String? _validateCommission(String? value) {
-    final commission = parseEurPerKwh(value ?? '');
-    if (commission == null) return 'Montant en €/kWh, 4 décimales au plus (ex. 0,02)';
-    final price = parseEurPerKwh(_price.text);
-    if (price != null && eurPerKwhUnits(commission) >= eurPerKwhUnits(price)) {
-      return 'La commission doit être inférieure au tarif';
-    }
-    return null;
-  }
 
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
@@ -99,7 +86,6 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
             ..name = _name.text.trim()
             ..perimeterKm = _perimeter
             ..priceEurKwh = parseEurPerKwh(_price.text)
-            ..commissionEurKwh = parseEurPerKwh(_commission.text)
             ..allocationMode = _allocation
             ..status = _open ? LoopStatus.open : LoopStatus.closed
             ..enedisOperationId = enedisId.isEmpty ? null : enedisId),
@@ -109,7 +95,6 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
           ..name = _name.text.trim()
           ..perimeterKm = _perimeter
           ..priceEurKwh = parseEurPerKwh(_price.text)
-          ..commissionEurKwh = parseEurPerKwh(_commission.text)
           ..allocationMode = _allocation
           ..enedisOperationId = enedisId.isEmpty ? null : enedisId));
       }
@@ -161,35 +146,15 @@ class _LoopFormState extends ConsumerState<_LoopForm> {
                     onChanged: (v) => setState(() => _perimeter = v!),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _price,
-                          decoration: const InputDecoration(
-                            labelText: 'Tarif',
-                            suffixText: '€/kWh',
-                            helperText: 'Payé par le consommateur',
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          validator: _validatePrice,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _commission,
-                          decoration: const InputDecoration(
-                            labelText: 'Commission',
-                            suffixText: '€/kWh',
-                            helperText: 'Retenue par l’app',
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          validator: _validateCommission,
-                        ),
-                      ),
-                    ],
+                  TextFormField(
+                    controller: _price,
+                    decoration: const InputDecoration(
+                      labelText: 'Tarif',
+                      suffixText: '€/kWh',
+                      helperText: 'Payé par le consommateur au producteur, sans commission',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: _validatePrice,
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<AllocationMode>(

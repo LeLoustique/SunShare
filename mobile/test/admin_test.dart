@@ -40,13 +40,13 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Tableau de bord'), findsOneWidget);
   });
 
-  testWidgets('liste : statut, demandes en attente, tarif et commission', (tester) async {
+  testWidgets('liste : statut, demandes en attente, tarif', (tester) async {
     await openBackOffice(tester, loops: [adminLoop(pendingCount: 2)]);
 
     expect(find.text('Saint-Leu'), findsOneWidget);
     expect(find.text('Ouverte'), findsOneWidget);
     expect(find.text('0 membre · 2 demandes en attente'), findsOneWidget);
-    expect(find.text('Tarif 0,18 €/kWh · commission 0,02 €/kWh'), findsOneWidget);
+    expect(find.text('Tarif 0,18 €/kWh'), findsOneWidget);
   });
 
   testWidgets('création d’une boucle', (tester) async {
@@ -56,31 +56,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(field('Nom de la boucle'), 'Henriville');
     await tester.enterText(field('Tarif'), '0,165');
-    await tester.enterText(field('Commission'), '0,02');
     await tester.tap(find.text('Créer la boucle'));
     await tester.pumpAndSettle();
 
     final created = admin.loopList.single;
     expect(created.name, 'Henriville');
     expect(created.priceEurKwh, '0.165'); // envoyé tel quel, sans flottant
-    expect(created.commissionEurKwh, '0.02');
     expect(created.perimeterKm, 2);
     // Ouvre directement la boucle créée
     expect(find.widgetWithText(AppBar, 'Henriville'), findsOneWidget);
   });
 
-  testWidgets('création : tarif invalide et commission trop élevée refusés', (tester) async {
+  testWidgets('création : tarif invalide refusé, aucun champ commission', (tester) async {
     final admin = await openBackOffice(tester);
 
     await tester.tap(find.text('Nouvelle boucle'));
     await tester.pumpAndSettle();
+    expect(find.text('Commission'), findsNothing);
     await tester.enterText(field('Nom de la boucle'), 'Henriville');
-    await tester.enterText(field('Tarif'), '0,18');
-    await tester.enterText(field('Commission'), '0,2');
-    await tester.tap(find.text('Créer la boucle'));
-    await tester.pumpAndSettle();
-    expect(find.text('La commission doit être inférieure au tarif'), findsOneWidget);
-
     await tester.enterText(field('Tarif'), '0,123456');
     await tester.tap(find.text('Créer la boucle'));
     await tester.pumpAndSettle();
@@ -153,12 +146,6 @@ void main() {
       expect(parseEurPerKwh('0,12345'), isNull);
       expect(parseEurPerKwh('10'), isNull); // le serveur refuse 10 €/kWh et plus
       expect(parseEurPerKwh('abc'), isNull);
-    });
-
-    test('comparaison sans flottant', () {
-      expect(eurPerKwhUnits('0.18'), 1800);
-      expect(eurPerKwhUnits('0.1650'), 1650);
-      expect(eurPerKwhUnits('1'), 10000);
     });
 
     test('date d’entrée par défaut : le 1er du mois suivant', () {

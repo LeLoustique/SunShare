@@ -22,12 +22,10 @@ part 'admin_statement_out.g.dart';
 /// * [status]
 /// * [kwh]
 /// * [priceEurKwh]
-/// * [commissionEurKwh]
 /// * [networkFeeEurKwh]
-/// * [grossEur]
+/// * [energyEur]
 /// * [networkFeeEur]
-/// * [commissionEur]
-/// * [netEur]
+/// * [totalEur]
 /// * [issuedAt]
 /// * [firstName]
 /// * [lastName]
@@ -63,23 +61,17 @@ abstract class AdminStatementOut implements Built<AdminStatementOut, AdminStatem
   @BuiltValueField(wireName: r'price_eur_kwh')
   String get priceEurKwh;
 
-  @BuiltValueField(wireName: r'commission_eur_kwh')
-  String get commissionEurKwh;
-
   @BuiltValueField(wireName: r'network_fee_eur_kwh')
   String get networkFeeEurKwh;
 
-  @BuiltValueField(wireName: r'gross_eur')
-  String get grossEur;
+  @BuiltValueField(wireName: r'energy_eur')
+  String get energyEur;
 
   @BuiltValueField(wireName: r'network_fee_eur')
   String get networkFeeEur;
 
-  @BuiltValueField(wireName: r'commission_eur')
-  String get commissionEur;
-
-  @BuiltValueField(wireName: r'net_eur')
-  String get netEur;
+  @BuiltValueField(wireName: r'total_eur')
+  String get totalEur;
 
   @BuiltValueField(wireName: r'issued_at')
   DateTime? get issuedAt;
@@ -163,19 +155,14 @@ class _$AdminStatementOutSerializer implements PrimitiveSerializer<AdminStatemen
       object.priceEurKwh,
       specifiedType: const FullType(String),
     );
-    yield r'commission_eur_kwh';
-    yield serializers.serialize(
-      object.commissionEurKwh,
-      specifiedType: const FullType(String),
-    );
     yield r'network_fee_eur_kwh';
     yield serializers.serialize(
       object.networkFeeEurKwh,
       specifiedType: const FullType(String),
     );
-    yield r'gross_eur';
+    yield r'energy_eur';
     yield serializers.serialize(
-      object.grossEur,
+      object.energyEur,
       specifiedType: const FullType(String),
     );
     yield r'network_fee_eur';
@@ -183,14 +170,9 @@ class _$AdminStatementOutSerializer implements PrimitiveSerializer<AdminStatemen
       object.networkFeeEur,
       specifiedType: const FullType(String),
     );
-    yield r'commission_eur';
+    yield r'total_eur';
     yield serializers.serialize(
-      object.commissionEur,
-      specifiedType: const FullType(String),
-    );
-    yield r'net_eur';
-    yield serializers.serialize(
-      object.netEur,
+      object.totalEur,
       specifiedType: const FullType(String),
     );
     yield r'issued_at';
@@ -302,13 +284,6 @@ class _$AdminStatementOutSerializer implements PrimitiveSerializer<AdminStatemen
           ) as String;
           result.priceEurKwh = valueDes;
           break;
-        case r'commission_eur_kwh':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.commissionEurKwh = valueDes;
-          break;
         case r'network_fee_eur_kwh':
           final valueDes = serializers.deserialize(
             value,
@@ -316,12 +291,12 @@ class _$AdminStatementOutSerializer implements PrimitiveSerializer<AdminStatemen
           ) as String;
           result.networkFeeEurKwh = valueDes;
           break;
-        case r'gross_eur':
+        case r'energy_eur':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.grossEur = valueDes;
+          result.energyEur = valueDes;
           break;
         case r'network_fee_eur':
           final valueDes = serializers.deserialize(
@@ -330,19 +305,12 @@ class _$AdminStatementOutSerializer implements PrimitiveSerializer<AdminStatemen
           ) as String;
           result.networkFeeEur = valueDes;
           break;
-        case r'commission_eur':
+        case r'total_eur':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.commissionEur = valueDes;
-          break;
-        case r'net_eur':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.netEur = valueDes;
+          result.totalEur = valueDes;
           break;
         case r'issued_at':
           final valueDes = serializers.deserialize(

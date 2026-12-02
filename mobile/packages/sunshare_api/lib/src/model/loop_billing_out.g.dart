@@ -16,9 +16,7 @@ class _$LoopBillingOut extends LoopBillingOut {
   @override
   final String consumersEur;
   @override
-  final String payoutsEur;
-  @override
-  final String commissionEur;
+  final String producersEur;
 
   factory _$LoopBillingOut([void Function(LoopBillingOutBuilder)? updates]) =>
       (LoopBillingOutBuilder()..update(updates))._build();
@@ -28,8 +26,7 @@ class _$LoopBillingOut extends LoopBillingOut {
       required this.loopName,
       required this.statements,
       required this.consumersEur,
-      required this.payoutsEur,
-      required this.commissionEur})
+      required this.producersEur})
       : super._();
   @override
   LoopBillingOut rebuild(void Function(LoopBillingOutBuilder) updates) =>
@@ -46,8 +43,7 @@ class _$LoopBillingOut extends LoopBillingOut {
         loopName == other.loopName &&
         statements == other.statements &&
         consumersEur == other.consumersEur &&
-        payoutsEur == other.payoutsEur &&
-        commissionEur == other.commissionEur;
+        producersEur == other.producersEur;
   }
 
   @override
@@ -57,8 +53,7 @@ class _$LoopBillingOut extends LoopBillingOut {
     _$hash = $jc(_$hash, loopName.hashCode);
     _$hash = $jc(_$hash, statements.hashCode);
     _$hash = $jc(_$hash, consumersEur.hashCode);
-    _$hash = $jc(_$hash, payoutsEur.hashCode);
-    _$hash = $jc(_$hash, commissionEur.hashCode);
+    _$hash = $jc(_$hash, producersEur.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -70,8 +65,7 @@ class _$LoopBillingOut extends LoopBillingOut {
           ..add('loopName', loopName)
           ..add('statements', statements)
           ..add('consumersEur', consumersEur)
-          ..add('payoutsEur', payoutsEur)
-          ..add('commissionEur', commissionEur))
+          ..add('producersEur', producersEur))
         .toString();
   }
 }
@@ -95,13 +89,9 @@ class LoopBillingOutBuilder implements Builder<LoopBillingOut, LoopBillingOutBui
   String? get consumersEur => _$this._consumersEur;
   set consumersEur(String? consumersEur) => _$this._consumersEur = consumersEur;
 
-  String? _payoutsEur;
-  String? get payoutsEur => _$this._payoutsEur;
-  set payoutsEur(String? payoutsEur) => _$this._payoutsEur = payoutsEur;
-
-  String? _commissionEur;
-  String? get commissionEur => _$this._commissionEur;
-  set commissionEur(String? commissionEur) => _$this._commissionEur = commissionEur;
+  String? _producersEur;
+  String? get producersEur => _$this._producersEur;
+  set producersEur(String? producersEur) => _$this._producersEur = producersEur;
 
   LoopBillingOutBuilder() {
     LoopBillingOut._defaults(this);
@@ -114,8 +104,7 @@ class LoopBillingOutBuilder implements Builder<LoopBillingOut, LoopBillingOutBui
       _loopName = $v.loopName;
       _statements = $v.statements;
       _consumersEur = $v.consumersEur;
-      _payoutsEur = $v.payoutsEur;
-      _commissionEur = $v.commissionEur;
+      _producersEur = $v.producersEur;
       _$v = null;
     }
     return this;
@@ -143,10 +132,8 @@ class LoopBillingOutBuilder implements Builder<LoopBillingOut, LoopBillingOutBui
               BuiltValueNullFieldError.checkNotNull(statements, r'LoopBillingOut', 'statements'),
           consumersEur: BuiltValueNullFieldError.checkNotNull(
               consumersEur, r'LoopBillingOut', 'consumersEur'),
-          payoutsEur:
-              BuiltValueNullFieldError.checkNotNull(payoutsEur, r'LoopBillingOut', 'payoutsEur'),
-          commissionEur: BuiltValueNullFieldError.checkNotNull(
-              commissionEur, r'LoopBillingOut', 'commissionEur'),
+          producersEur: BuiltValueNullFieldError.checkNotNull(
+              producersEur, r'LoopBillingOut', 'producersEur'),
         );
     replace(_$result);
     return _$result;

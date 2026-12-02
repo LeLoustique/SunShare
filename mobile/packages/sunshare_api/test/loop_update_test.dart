@@ -22,11 +22,6 @@ void main() {
       // TODO
     });
 
-    // String commissionEurKwh
-    test('to test the property `commissionEurKwh`', () async {
-      // TODO
-    });
-
     // AllocationMode allocationMode
     test('to test the property `allocationMode`', () async {
       // TODO

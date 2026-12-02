@@ -48,8 +48,8 @@ final pdfOpenerProvider = Provider<PdfOpener>(
 
 bool isInvoice(StatementOut s) => s.direction == MeterDirection.consumption;
 
-/// « Facture » (consommateur) ou « Reversement » (producteur).
+/// « Facture » (consommateur) ou « Ventes » (relevé des ventes du producteur).
 String statementKind(MeterDirection direction) =>
-    direction == MeterDirection.consumption ? 'Facture' : 'Reversement';
+    direction == MeterDirection.consumption ? 'Facture' : 'Ventes';
 
 String pdfFilename(String id, String? number) => '${number ?? 'brouillon-$id'}.pdf';

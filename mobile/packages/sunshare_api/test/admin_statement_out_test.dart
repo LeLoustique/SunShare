@@ -52,18 +52,13 @@ void main() {
       // TODO
     });
 
-    // String commissionEurKwh
-    test('to test the property `commissionEurKwh`', () async {
-      // TODO
-    });
-
     // String networkFeeEurKwh
     test('to test the property `networkFeeEurKwh`', () async {
       // TODO
     });
 
-    // String grossEur
-    test('to test the property `grossEur`', () async {
+    // String energyEur
+    test('to test the property `energyEur`', () async {
       // TODO
     });
 
@@ -72,13 +67,8 @@ void main() {
       // TODO
     });
 
-    // String commissionEur
-    test('to test the property `commissionEur`', () async {
-      // TODO
-    });
-
-    // String netEur
-    test('to test the property `netEur`', () async {
+    // String totalEur
+    test('to test the property `totalEur`', () async {
       // TODO
     });
 

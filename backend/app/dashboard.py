@@ -159,7 +159,7 @@ def month_dashboard(db: Session, user: User, period: str) -> Dashboard:
             # Mêmes règles que la facture (billing.py) ; estimation tant que la source est simulée
             amount_eur=sum(
                 (
-                    consumer_amounts(kwh, loops[i].price_eur_kwh, network_fee).gross
+                    consumer_amounts(kwh, loops[i].price_eur_kwh, network_fee).total
                     for i, kwh in received_by_loop.items()
                 ),
                 NO_AMOUNT,
@@ -168,17 +168,19 @@ def month_dashboard(db: Session, user: User, period: str) -> Dashboard:
 
     producer = None
     if MeterDirection.production in directions:
-        payouts = [
-            producer_amounts(kwh, loops[i].price_eur_kwh, loops[i].commission_eur_kwh)
-            for i, kwh in sold_by_loop.items()
-        ]
         production = energy[MeterDirection.production]
         producer = ProducerSummary(
             production_kwh=_number(production),
             sold_kwh=_number(sold),
             local_share=_rate(sold, production),
-            commission_eur=sum((a.commission for a in payouts), NO_AMOUNT),
-            net_eur=sum((a.net for a in payouts), NO_AMOUNT),
+            # Mêmes règles que le relevé des ventes : prix de la boucle, sans commission
+            revenue_eur=sum(
+                (
+                    producer_amounts(kwh, loops[i].price_eur_kwh).total
+                    for i, kwh in sold_by_loop.items()
+                ),
+                NO_AMOUNT,
+            ),
         )
 
     return Dashboard(

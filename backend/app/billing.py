@@ -1,10 +1,11 @@
 """Facturation mensuelle (TAR-02, cahier des charges §8.3), sur les seules énergies Enedis (REP-03).
 
 Pour chaque boucle et chaque mois : une facture par consommateur (kWh reçus × tarif) et un relevé
-de reversement par producteur (kWh vendus × tarif, moins la commission). Les relevés naissent en
+des ventes par producteur (kWh vendus × tarif). SunShare vit de l'abonnement et ne prend aucune
+commission : le consommateur paie au producteur le prix de la boucle. Les relevés naissent en
 brouillon, recalculables ; une fois émis, ils reçoivent un numéro chronologique sans trou et ne
 changent plus. Chaque montant est arrondi une seule fois au centime, sur le total du mois, et
-brut = commission + net sur chaque relevé.
+total = énergie + acheminement sur chaque relevé.
 """
 
 import uuid
@@ -42,23 +43,21 @@ class BillingError(Exception):
 
 @dataclass(frozen=True)
 class Amounts:
-    gross: Decimal
+    energy: Decimal
     network_fee: Decimal
-    commission: Decimal
-    net: Decimal
+    total: Decimal
 
 
 def consumer_amounts(kwh: Decimal, price: Decimal, network_fee: Decimal) -> Amounts:
     """Facture : énergie locale au tarif de la boucle, plus le TURPE éventuel (0 par défaut)."""
-    fee = to_cents(kwh * network_fee)
-    total = to_cents(kwh * price) + fee
-    return Amounts(gross=total, network_fee=fee, commission=NO_AMOUNT, net=total)
+    energy, fee = to_cents(kwh * price), to_cents(kwh * network_fee)
+    return Amounts(energy=energy, network_fee=fee, total=energy + fee)
 
 
-def producer_amounts(kwh: Decimal, price: Decimal, commission: Decimal) -> Amounts:
-    """Reversement : énergie vendue au tarif, moins la commission de l'app."""
-    gross, kept = to_cents(kwh * price), to_cents(kwh * commission)
-    return Amounts(gross=gross, network_fee=NO_AMOUNT, commission=kept, net=gross - kept)
+def producer_amounts(kwh: Decimal, price: Decimal) -> Amounts:
+    """Relevé des ventes : énergie vendue au tarif de la boucle, reçue en totalité."""
+    energy = to_cents(kwh * price)
+    return Amounts(energy=energy, network_fee=NO_AMOUNT, total=energy)
 
 
 @dataclass
@@ -66,10 +65,9 @@ class LoopBilling:
     loop_id: uuid.UUID
     loop_name: str
     statements: int = 0
-    # Payé par les consommateurs, reversé aux producteurs, conservé par l'app
+    # Payé par les consommateurs, reçu par les producteurs (l'écart = acheminement éventuel)
     consumers_eur: Decimal = NO_AMOUNT
-    payouts_eur: Decimal = NO_AMOUNT
-    commission_eur: Decimal = NO_AMOUNT
+    producers_eur: Decimal = NO_AMOUNT
 
 
 @dataclass
@@ -153,7 +151,7 @@ def run(db: Session, period: str) -> BillingRun:
                 user_id,
                 MeterDirection.production,
                 kwh,
-                producer_amounts(kwh, loop.price_eur_kwh, loop.commission_eur_kwh),
+                producer_amounts(kwh, loop.price_eur_kwh),
             )
             for user_id, kwh in producers
         ]
@@ -165,19 +163,16 @@ def run(db: Session, period: str) -> BillingRun:
                 direction=direction,
                 kwh=kwh,
                 price_eur_kwh=loop.price_eur_kwh,
-                commission_eur_kwh=loop.commission_eur_kwh,
                 network_fee_eur_kwh=network_fee,
-                gross_eur=amounts.gross,
+                energy_eur=amounts.energy,
                 network_fee_eur=amounts.network_fee,
-                commission_eur=amounts.commission,
-                net_eur=amounts.net,
+                total_eur=amounts.total,
             ))
             summary.statements += 1
             if direction is MeterDirection.consumption:
-                summary.consumers_eur += amounts.gross
+                summary.consumers_eur += amounts.total
             else:
-                summary.payouts_eur += amounts.net
-                summary.commission_eur += amounts.commission
+                summary.producers_eur += amounts.total
         report.loops.append(summary)
     db.commit()
     return report

@@ -14,8 +14,7 @@ part 'producer_summary.g.dart';
 /// * [productionKwh]
 /// * [soldKwh]
 /// * [localShare]
-/// * [commissionEur]
-/// * [netEur]
+/// * [revenueEur]
 @BuiltValue()
 abstract class ProducerSummary implements Built<ProducerSummary, ProducerSummaryBuilder> {
   @BuiltValueField(wireName: r'production_kwh')
@@ -27,11 +26,8 @@ abstract class ProducerSummary implements Built<ProducerSummary, ProducerSummary
   @BuiltValueField(wireName: r'local_share')
   num? get localShare;
 
-  @BuiltValueField(wireName: r'commission_eur')
-  String get commissionEur;
-
-  @BuiltValueField(wireName: r'net_eur')
-  String get netEur;
+  @BuiltValueField(wireName: r'revenue_eur')
+  String get revenueEur;
 
   ProducerSummary._();
 
@@ -73,14 +69,9 @@ class _$ProducerSummarySerializer implements PrimitiveSerializer<ProducerSummary
             object.localShare,
             specifiedType: const FullType.nullable(num),
           );
-    yield r'commission_eur';
+    yield r'revenue_eur';
     yield serializers.serialize(
-      object.commissionEur,
-      specifiedType: const FullType(String),
-    );
-    yield r'net_eur';
-    yield serializers.serialize(
-      object.netEur,
+      object.revenueEur,
       specifiedType: const FullType(String),
     );
   }
@@ -128,19 +119,12 @@ class _$ProducerSummarySerializer implements PrimitiveSerializer<ProducerSummary
           if (valueDes == null) continue;
           result.localShare = valueDes;
           break;
-        case r'commission_eur':
+        case r'revenue_eur':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.commissionEur = valueDes;
-          break;
-        case r'net_eur':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.netEur = valueDes;
+          result.revenueEur = valueDes;
           break;
         default:
           unhandled.add(key);

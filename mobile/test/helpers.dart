@@ -314,7 +314,6 @@ AdminLoopOut adminLoop({
   String id = 'boucle-1',
   String name = 'Saint-Leu',
   String price = '0.1800',
-  String commission = '0.0200',
   int pendingCount = 0,
   LoopStatus? status,
 }) =>
@@ -323,7 +322,6 @@ AdminLoopOut adminLoop({
       ..name = name
       ..perimeterKm = 2
       ..priceEurKwh = price
-      ..commissionEurKwh = commission
       ..status = status ?? LoopStatus.open
       ..allocationMode = AllocationMode.dynamicDefault
       ..pendingCount = pendingCount
@@ -384,7 +382,6 @@ class FakeAdminRepository implements AdminRepository {
       id: 'boucle-${loopList.length + 1}',
       name: loop.name,
       price: loop.priceEurKwh,
-      commission: loop.commissionEurKwh,
     ).rebuild((b) => b..perimeterKm = loop.perimeterKm ?? 2);
     loopList.add(created);
     return created;
@@ -396,7 +393,6 @@ class FakeAdminRepository implements AdminRepository {
     final updated = loopList[index].rebuild((b) {
       if (changes.name != null) b.name = changes.name;
       if (changes.priceEurKwh != null) b.priceEurKwh = changes.priceEurKwh;
-      if (changes.commissionEurKwh != null) b.commissionEurKwh = changes.commissionEurKwh;
       if (changes.status != null) b.status = changes.status;
     });
     loopList[index] = updated;
@@ -438,8 +434,7 @@ class FakeAdminRepository implements AdminRepository {
         ..loopName = 'Saint-Leu'
         ..statements = drafts.length
         ..consumersEur = '27.45'
-        ..payoutsEur = '24.40'
-        ..commissionEur = '3.05')));
+        ..producersEur = '27.45')));
   }
 
   @override
@@ -470,9 +465,7 @@ StatementOut statementOut({
   String number = 'SS-2026-000001',
   String period = '2026-10',
   MeterDirection? direction,
-  String gross = '25.65',
-  String commission = '0.00',
-  String net = '25.65',
+  String total = '25.65',
 }) =>
     StatementOut((b) => b
       ..id = id
@@ -484,12 +477,10 @@ StatementOut statementOut({
       ..status = StatementStatus.issued
       ..kwh = 142.5
       ..priceEurKwh = '0.1800'
-      ..commissionEurKwh = '0.0200'
       ..networkFeeEurKwh = '0.0000'
-      ..grossEur = gross
+      ..energyEur = total
       ..networkFeeEur = '0.00'
-      ..commissionEur = commission
-      ..netEur = net
+      ..totalEur = total
       ..issuedAt = DateTime.utc(2026, 11, 3, 9));
 
 AdminStatementOut draftStatement({required String id, String firstName = 'Alex', MeterDirection? direction}) =>
@@ -502,12 +493,10 @@ AdminStatementOut draftStatement({required String id, String firstName = 'Alex',
       ..status = StatementStatus.draft
       ..kwh = 142.5
       ..priceEurKwh = '0.1800'
-      ..commissionEurKwh = '0.0200'
       ..networkFeeEurKwh = '0.0000'
-      ..grossEur = '25.65'
+      ..energyEur = '25.65'
       ..networkFeeEur = '0.00'
-      ..commissionEur = '0.00'
-      ..netEur = '25.65'
+      ..totalEur = '25.65'
       ..firstName = firstName
       ..lastName = 'Durand'
       ..email = '${firstName.toLowerCase()}@exemple.fr');

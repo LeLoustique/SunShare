@@ -6,7 +6,7 @@ import '../../core/api_errors.dart';
 import '../../core/format.dart';
 import 'statements_repository.dart';
 
-/// Détail d'une facture ou d'un relevé de reversement, et son PDF.
+/// Détail d'une facture ou d'un relevé des ventes, et son PDF.
 class StatementDetailScreen extends ConsumerWidget {
   const StatementDetailScreen({super.key, required this.statementId});
 
@@ -58,17 +58,10 @@ class _Detail extends StatelessWidget {
                   _Line('Tarif', formatPrice(statement.priceEurKwh)),
                   if (hasNetworkFee)
                     _Line('Acheminement (TURPE)', formatEuros(statement.networkFeeEur)),
-                  if (!invoice) ...[
-                    _Line('Montant brut', formatEuros(statement.grossEur)),
-                    _Line(
-                      'Commission (${formatPrice(statement.commissionEurKwh)})',
-                      '-${formatEuros(statement.commissionEur)}',
-                    ),
-                  ],
                   const Divider(height: 24),
                   _Line(
-                    invoice ? 'Total à payer' : 'Net reversé',
-                    formatEuros(statement.netEur),
+                    invoice ? 'Total à payer' : 'Total à recevoir',
+                    formatEuros(statement.totalEur),
                     bold: true,
                   ),
                 ],

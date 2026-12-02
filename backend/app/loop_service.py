@@ -59,7 +59,6 @@ def admin_loop_out(db: Session, loop: Loop) -> AdminLoopOut:
     )
     return AdminLoopOut(
         **loop_out(db, loop).model_dump(),
-        commission_eur_kwh=loop.commission_eur_kwh,
         allocation_mode=loop.allocation_mode,
         enedis_operation_id=loop.enedis_operation_id,
         pending_count=pending,

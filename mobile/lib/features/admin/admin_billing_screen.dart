@@ -174,8 +174,8 @@ class _RunReport extends StatelessWidget {
             for (final loop in report.loops)
               Text(
                 '${loop.loopName} : ${loop.statements} relevé(s) · payé par les consommateurs '
-                '${formatEuros(loop.consumersEur)} · reversé ${formatEuros(loop.payoutsEur)} · '
-                'commission ${formatEuros(loop.commissionEur)}',
+                '${formatEuros(loop.consumersEur)} · reçu par les producteurs '
+                '${formatEuros(loop.producersEur)}',
               ),
             for (final reason in report.skipped)
               Text('Non facturée — $reason', style: const TextStyle(color: Colors.deepOrange)),
@@ -217,7 +217,7 @@ class _AdminStatementTile extends StatelessWidget {
               ),
               isThreeLine: true,
               trailing: Text(
-                formatEuros(statement.netEur),
+                formatEuros(statement.totalEur),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),

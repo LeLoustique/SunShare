@@ -1,4 +1,4 @@
-"""Factures et relevés de reversement en PDF (PAY-03).
+"""Factures et relevés des ventes en PDF (PAY-03).
 
 Le document d'un relevé émis est généré une fois, à l'émission, puis archivé avec le relevé : il
 reste identique même si cette mise en page évolue. Un brouillon est rendu à la volée, barré d'un
@@ -72,12 +72,10 @@ class StatementDocument:
     prms: list[str]
     kwh: Decimal
     price_eur_kwh: Decimal
-    commission_eur_kwh: Decimal
     network_fee_eur_kwh: Decimal
-    gross_eur: Decimal
+    energy_eur: Decimal
     network_fee_eur: Decimal
-    commission_eur: Decimal
-    net_eur: Decimal
+    total_eur: Decimal
 
     @property
     def is_invoice(self) -> bool:
@@ -109,12 +107,10 @@ def document_for(db: Session, statement: Statement) -> StatementDocument:
         prms=[meter.prm for meter in meters],
         kwh=statement.kwh,
         price_eur_kwh=statement.price_eur_kwh,
-        commission_eur_kwh=statement.commission_eur_kwh,
         network_fee_eur_kwh=statement.network_fee_eur_kwh,
-        gross_eur=statement.gross_eur,
+        energy_eur=statement.energy_eur,
         network_fee_eur=statement.network_fee_eur,
-        commission_eur=statement.commission_eur,
-        net_eur=statement.net_eur,
+        total_eur=statement.total_eur,
     )
 
 
@@ -132,7 +128,7 @@ LEFT, RIGHT = 20 * mm, A4[0] - 20 * mm
 def render(doc: StatementDocument) -> bytes:
     buffer = BytesIO()
     pdf = Canvas(buffer, pagesize=A4, invariant=1)
-    title = "Facture" if doc.is_invoice else "Relevé de reversement"
+    title = "Facture" if doc.is_invoice else "Relevé des ventes"
     period = f"{MONTHS[doc.month.month - 1]} {doc.month.year}"
     pdf.setTitle(f"{title} {doc.number or 'brouillon'} — {period}")
     pdf.setAuthor(settings.pmo_name)
@@ -183,17 +179,15 @@ def render(doc: StatementDocument) -> bytes:
     if doc.is_invoice:
         # Libellés courts : la colonne Désignation fait ~70 mm (la période est dans l'en-tête)
         rows.append(("Énergie locale reçue", kwh(doc.kwh), rate(doc.price_eur_kwh),
-                     euros(doc.gross_eur - doc.network_fee_eur)))
+                     euros(doc.energy_eur)))
         if doc.network_fee_eur:
             rows.append(("Acheminement (TURPE)", kwh(doc.kwh),
                          rate(doc.network_fee_eur_kwh), euros(doc.network_fee_eur)))
-        totals = [("Total à payer", euros(doc.net_eur))]
+        totals = [("Total à payer", euros(doc.total_eur))]
     else:
         rows.append(("Énergie vendue dans la boucle", kwh(doc.kwh),
-                     rate(doc.price_eur_kwh), euros(doc.gross_eur)))
-        rows.append(("Commission SunShare", kwh(doc.kwh), rate(doc.commission_eur_kwh),
-                     euros(-doc.commission_eur)))
-        totals = [("Net reversé", euros(doc.net_eur))]
+                     rate(doc.price_eur_kwh), euros(doc.energy_eur)))
+        totals = [("Total à recevoir", euros(doc.total_eur))]
 
     y -= 8 * mm
     for designation, quantity, unit_price, amount in rows:

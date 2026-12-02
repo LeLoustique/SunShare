@@ -15,7 +15,6 @@ part 'loop_create.g.dart';
 /// * [name]
 /// * [perimeterKm]
 /// * [priceEurKwh]
-/// * [commissionEurKwh]
 /// * [allocationMode]
 /// * [enedisOperationId]
 @BuiltValue()
@@ -28,9 +27,6 @@ abstract class LoopCreate implements Built<LoopCreate, LoopCreateBuilder> {
 
   @BuiltValueField(wireName: r'price_eur_kwh')
   String get priceEurKwh;
-
-  @BuiltValueField(wireName: r'commission_eur_kwh')
-  String get commissionEurKwh;
 
   @BuiltValueField(wireName: r'allocation_mode')
   AllocationMode? get allocationMode;
@@ -77,11 +73,6 @@ class _$LoopCreateSerializer implements PrimitiveSerializer<LoopCreate> {
     yield r'price_eur_kwh';
     yield serializers.serialize(
       object.priceEurKwh,
-      specifiedType: const FullType(String),
-    );
-    yield r'commission_eur_kwh';
-    yield serializers.serialize(
-      object.commissionEurKwh,
       specifiedType: const FullType(String),
     );
     if (object.allocationMode != null) {
@@ -141,13 +132,6 @@ class _$LoopCreateSerializer implements PrimitiveSerializer<LoopCreate> {
             specifiedType: const FullType(String),
           ) as String;
           result.priceEurKwh = valueDes;
-          break;
-        case r'commission_eur_kwh':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType(String),
-          ) as String;
-          result.commissionEurKwh = valueDes;
           break;
         case r'allocation_mode':
           final valueDes = serializers.deserialize(

@@ -136,18 +136,12 @@ PerimeterKm = Annotated[
 class LoopCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     perimeter_km: PerimeterKm = Decimal(2)
+    # Payé par le consommateur au producteur (SunShare ne prend aucune commission)
     price_eur_kwh: EurPerKwh
-    commission_eur_kwh: EurPerKwh
     # Absent : clé dynamique par défaut (valeur par défaut de la base). Pas de défaut enum ici :
     # le générateur dart-dio produit alors un code qui ne compile pas
     allocation_mode: AllocationMode | None = None
     enedis_operation_id: str | None = Field(default=None, max_length=50)
-
-    @model_validator(mode="after")
-    def commission_sous_le_tarif(self) -> "LoopCreate":
-        if self.commission_eur_kwh >= self.price_eur_kwh:
-            raise ValueError("La commission doit être inférieure au tarif")
-        return self
 
 
 class LoopUpdate(BaseModel):
@@ -156,7 +150,6 @@ class LoopUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     perimeter_km: PerimeterKm | None = None
     price_eur_kwh: EurPerKwh | None = None
-    commission_eur_kwh: EurPerKwh | None = None
     allocation_mode: AllocationMode | None = None
     status: LoopStatus | None = None
     enedis_operation_id: str | None = Field(default=None, max_length=50)
@@ -182,7 +175,6 @@ class LoopOut(BaseModel):
 
 
 class AdminLoopOut(LoopOut):
-    commission_eur_kwh: EurPerKwh
     allocation_mode: AllocationMode
     enedis_operation_id: str | None
     pending_count: int
@@ -269,9 +261,8 @@ class ProducerSummary(BaseModel):
     sold_kwh: float
     # Part de la production vendue dans la boucle (le reste part sur le réseau)
     local_share: float | None
-    commission_eur: EurAmount
-    # Reversé au producteur : kWh vendus × (tarif − commission)
-    net_eur: EurAmount
+    # Reçu par le producteur : kWh vendus × tarif de la boucle
+    revenue_eur: EurAmount
 
 
 class Dashboard(BaseModel):
@@ -286,7 +277,7 @@ class Dashboard(BaseModel):
 
 
 class StatementOut(BaseModel):
-    """Relevé : facture (consumption) ou reversement (production). Montants exacts en chaîne."""
+    """Relevé : facture (consumption) ou relevé des ventes (production). Montants en chaîne."""
 
     id: uuid.UUID
     number: str | None
@@ -297,13 +288,11 @@ class StatementOut(BaseModel):
     status: StatementStatus
     kwh: float
     price_eur_kwh: EurPerKwh
-    commission_eur_kwh: EurPerKwh
     network_fee_eur_kwh: EurPerKwh
-    gross_eur: EurAmount
+    energy_eur: EurAmount
     network_fee_eur: EurAmount
-    commission_eur: EurAmount
-    # Consommateur : montant dû ; producteur : montant reversé
-    net_eur: EurAmount
+    # Consommateur : montant dû au producteur ; producteur : montant à recevoir
+    total_eur: EurAmount
     issued_at: datetime | None
 
 
@@ -318,8 +307,7 @@ class LoopBillingOut(BaseModel):
     loop_name: str
     statements: int
     consumers_eur: EurAmount
-    payouts_eur: EurAmount
-    commission_eur: EurAmount
+    producers_eur: EurAmount
 
 
 class BillingRunOut(BaseModel):

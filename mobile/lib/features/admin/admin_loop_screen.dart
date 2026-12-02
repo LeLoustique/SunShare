@@ -73,8 +73,7 @@ class _Content extends StatelessWidget {
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
-                Text('Tarif ${formatPrice(loop.priceEurKwh)} · '
-                    'commission ${formatPrice(loop.commissionEurKwh)}'),
+                Text('Tarif ${formatPrice(loop.priceEurKwh)}'),
                 Text('Clé de répartition : ${allocationModeLabels[loop.allocationMode]}'),
                 Text('Étendue ${formatKm(stats.diameterKm)} sur ${formatKm(loop.perimeterKm)} '
                     '(demandes en attente comprises)'),
