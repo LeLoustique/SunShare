@@ -49,15 +49,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       if (location == '/etat-api') return null;
 
-      // Session en cours de restauration, ou échec réseau au lancement
-      if (!auth.value.hasValue) return location == '/demarrage' ? null : '/demarrage';
+      // Session en cours de restauration, ou échec réseau au lancement. On garde la page
+      // demandée (ex. retour de Stripe sur /profil?abonnement=ok) pour y aller ensuite
+      if (!auth.value.hasValue) {
+        if (location == '/demarrage') return null;
+        return Uri(path: '/demarrage', queryParameters: {'suite': state.uri.toString()}).toString();
+      }
 
       final user = auth.value.value;
       if (user == null) return _guestRoutes.contains(location) ? null : '/connexion';
 
       final isAdmin = user.role == UserRole.admin;
       final home = isAdmin ? adminHomeRoute : homeRoute;
-      if (_guestRoutes.contains(location) || location == '/demarrage') return home;
+      if (location == '/demarrage') {
+        final next = state.uri.queryParameters['suite'];
+        // Les contrôles de rôle ci-dessous s'appliquent à la page suivante au passage d'après
+        return next != null && next.startsWith('/') && !next.startsWith('/demarrage') ? next : home;
+      }
+      if (_guestRoutes.contains(location)) return home;
       if (isAdmin && _participantRoutes.any(location.startsWith)) return adminHomeRoute;
       if (!isAdmin && location.startsWith('/admin')) return homeRoute;
       return null;

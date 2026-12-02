@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 from pydantic import WithJsonSchema
 
 from app import dashboard
-from app.deps import CurrentUser, DbSession
+from app.deps import DbSession, SubscribedUser
 from app.schemas import Dashboard, DayCurves
 
 router = APIRouter(prefix="/me", tags=["tableau de bord"])
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/me", tags=["tableau de bord"])
 
 @router.get("/curves", response_model=DayCurves)
 def read_my_curves(
-    user: CurrentUser,
+    user: SubscribedUser,
     db: DbSession,
     day: Annotated[
         date | None,
@@ -28,7 +28,7 @@ def read_my_curves(
 
 @router.get("/dashboard", response_model=Dashboard)
 def read_my_dashboard(
-    user: CurrentUser,
+    user: SubscribedUser,
     db: DbSession,
     period: Annotated[
         str | None,

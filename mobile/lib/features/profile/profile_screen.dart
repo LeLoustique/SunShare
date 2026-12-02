@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_layout.dart';
 import '../meters/meters_section.dart';
+import '../subscription/subscription_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -86,6 +87,11 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 24),
+          // Retour de la page de paiement Stripe : /profil?abonnement=ok|annule
+          SubscriptionCard(
+            returnStatus: GoRouterState.of(context).uri.queryParameters['abonnement'],
           ),
           const SizedBox(height: 24),
           const MetersSection(),

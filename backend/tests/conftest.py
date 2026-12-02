@@ -32,9 +32,11 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, text
 
+from app.config import settings
 from app.geocoding import get_geocoder
 from app.main import app
-from tests.helpers import FakeGeocoder
+from app.payments import get_payment_gateway
+from tests.helpers import FAKE_PAYMENTS, WEBHOOK_SECRET, FakeGeocoder
 
 
 def _recreate_test_database() -> None:
@@ -70,6 +72,20 @@ def fake_geocoder():
     app.dependency_overrides[get_geocoder] = FakeGeocoder
     yield
     app.dependency_overrides.pop(get_geocoder)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def fake_payments():
+    """Aucun test n'appelle Stripe ; les webhooks sont signés avec un secret de test."""
+    app.dependency_overrides[get_payment_gateway] = lambda: FAKE_PAYMENTS
+    settings.stripe_webhook_secret = WEBHOOK_SECRET
+    yield
+    app.dependency_overrides.pop(get_payment_gateway)
+
+
+@pytest.fixture(autouse=True)
+def payments_available():
+    FAKE_PAYMENTS.available = True
 
 
 @pytest.fixture(autouse=True)

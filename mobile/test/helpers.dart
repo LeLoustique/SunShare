@@ -11,6 +11,7 @@ import 'package:sunshare/features/dashboard/dashboard_repository.dart';
 import 'package:sunshare/features/loops/loops_repository.dart';
 import 'package:sunshare/features/meters/meters_repository.dart';
 import 'package:sunshare/features/statements/statements_repository.dart';
+import 'package:sunshare/features/subscription/subscription_repository.dart';
 import 'package:sunshare/main.dart';
 import 'package:sunshare_api/sunshare_api.dart';
 
@@ -58,6 +59,8 @@ Future<void> pumpApp(
   FakeAdminRepository? admin,
   FakeDashboardRepository? dashboard,
   FakeStatementsRepository? statements,
+  FakeSubscriptionRepository? subscription,
+  bool purchasesAllowed = true,
 }) async {
   // Écran assez haut pour que les formulaires tiennent sans défilement
   tester.view.physicalSize = const Size(1000, 2000);
@@ -66,6 +69,7 @@ Future<void> pumpApp(
 
   final metersRepository = meters ?? FakeMetersRepository();
   final statementsRepository = statements ?? FakeStatementsRepository();
+  final subscriptionRepository = subscription ?? FakeSubscriptionRepository();
   await tester.pumpWidget(ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
@@ -74,6 +78,10 @@ Future<void> pumpApp(
       adminRepositoryProvider.overrideWithValue(admin ?? FakeAdminRepository()),
       dashboardRepositoryProvider.overrideWithValue(dashboard ?? FakeDashboardRepository()),
       statementsRepositoryProvider.overrideWithValue(statementsRepository),
+      subscriptionRepositoryProvider.overrideWithValue(subscriptionRepository),
+      purchasesAllowedProvider.overrideWithValue(purchasesAllowed),
+      // Pas de vraie page Stripe : on note l'adresse qui aurait été ouverte
+      urlOpenerProvider.overrideWithValue((url) async => subscriptionRepository.opened.add(url)),
       // Pas de vrai partage dans les tests : on note le fichier qui aurait été ouvert
       pdfOpenerProvider.overrideWithValue(
         (bytes, filename) async => statementsRepository.opened.add(filename),
@@ -544,3 +552,63 @@ Dashboard emptyDashboard() => Dashboard((b) => b
   ..period = '2026-10'
   ..co2AvoidedKg = 0
   ..co2KgPerKwh = 0.052);
+
+SubscriptionOut subscriptionOut({
+  SubscriptionStatus status = SubscriptionStatus.active,
+  SubscriptionPlan? plan = SubscriptionPlan.monthly,
+  bool? hasAccess,
+  bool trialAvailable = false,
+  bool cancelAtPeriodEnd = false,
+  DateTime? trialEnd,
+  DateTime? currentPeriodEnd,
+}) =>
+    SubscriptionOut((b) => b
+      ..status = status
+      ..plan = plan
+      ..hasAccess = hasAccess ??
+          const [SubscriptionStatus.trialing, SubscriptionStatus.active, SubscriptionStatus.pastDue]
+              .contains(status)
+      ..trialAvailable = trialAvailable
+      ..cancelAtPeriodEnd = cancelAtPeriodEnd
+      ..trialEnd = trialEnd
+      ..currentPeriodEnd = currentPeriodEnd ?? DateTime.utc(2027, 1, 2, 9));
+
+/// Compte sans abonnement, mois offert disponible.
+final noSubscription = subscriptionOut(
+  status: SubscriptionStatus.none,
+  plan: null,
+  trialAvailable: true,
+).rebuild((b) => b..currentPeriodEnd = null);
+
+/// Simule /me/subscription, les formules et les pages Stripe ; abonné actif par défaut.
+/// `opened` = pages Stripe « ouvertes ».
+class FakeSubscriptionRepository implements SubscriptionRepository {
+  FakeSubscriptionRepository([SubscriptionOut? subscription])
+      : subscription = subscription ?? subscriptionOut();
+
+  SubscriptionOut subscription;
+  final opened = <String>[];
+  final checkouts = <SubscriptionPlan>[];
+
+  @override
+  Future<SubscriptionOut> mine() async => subscription;
+
+  @override
+  Future<List<PlanOut>> plans() async => [
+        PlanOut((b) => b
+          ..plan = SubscriptionPlan.monthly
+          ..amountEur = '5.00'),
+        PlanOut((b) => b
+          ..plan = SubscriptionPlan.yearly
+          ..amountEur = '50.00'),
+      ];
+
+  @override
+  Future<String> checkoutUrl(SubscriptionPlan plan) async {
+    checkouts.add(plan);
+    return 'https://checkout.stripe.test/${plan.name}';
+  }
+
+  @override
+  Future<String> portalUrl() async => 'https://billing.stripe.test/portail';
+}

@@ -77,18 +77,20 @@ SunShare/
 │   │   ├── billing.py      # relevés mensuels : montants, brouillons, émission numérotée
 │   │   ├── statement_pdf.py # factures et relevés des ventes en PDF (reportlab)
 │   │   ├── enedis/         # client.py (interface du connecteur PMO), importer.py (import mensuel)
+│   │   ├── payments.py     # PaymentGateway (interface) + StripeGateway ; vérification des webhooks
+│   │   ├── subscriptions.py # abonnement : droits d'accès, mois offert, traitement des webhooks
 │   │   ├── security.py     # hachage, création / décodage des jetons
 │   │   ├── deps.py         # DbSession, get_current_user, CurrentUser
-│   │   └── routers/        # auth, me, meters, addresses, loops, admin, dashboard, billing (/me/statements, /admin/billing)
+│   │   └── routers/        # auth, me, meters, addresses, loops, admin, dashboard, billing (/me/statements, /admin/billing), subscriptions
 │   ├── migrations/         # Alembic (env.py utilise geoalchemy2.alembic_helpers)
-│   ├── scripts/            # export_openapi.py, promote_admin.py, simulate.py, import_enedis.py
+│   ├── scripts/            # export_openapi.py, promote_admin.py, simulate.py, import_enedis.py, stripe_setup.py
 │   └── tests/
 └── mobile/                 # projet Flutter « sunshare » (org fr.sunshare)
     ├── lib/
     │   ├── main.dart       # MaterialApp.router
     │   ├── router.dart     # go_router : redirection selon la connexion ; onglets (StatefulShellRoute)
     │   ├── core/           # api, auth_interceptor, token_storage, api_errors, format (dates, €/kWh, km)
-    │   └── features/       # auth/, home/ (onglets), dashboard/, loops/, statements/ (factures), admin/ (back-office + facturation), profile/, meters/, health/
+    │   └── features/       # auth/, home/ (onglets), dashboard/, loops/, statements/ (factures), admin/ (back-office + facturation), profile/, meters/, subscription/, health/
     ├── packages/sunshare_api/  # client dart-dio GÉNÉRÉ (built_value) : ne jamais modifier à la main
     └── test/               # helpers.dart (faux repository, stockage en mémoire), parcours auth, intercepteur
 ```
@@ -111,6 +113,10 @@ alembic upgrade head
 python scripts/promote_admin.py e-mail  # donne le rôle admin (PMO) : il ne se choisit pas à l'inscription
 python scripts/simulate.py --du 2026-10-01 --au 2026-10-27   # courbes simulées + répartition (défaut : hier)
 python scripts/import_enedis.py --mois 2026-10   # import Enedis (refuse tant qu'aucun accès n'est configuré)
+python scripts/stripe_setup.py          # produit + prix Stripe (5 €/mois, 50 €/an), rejouable
+# Webhooks Stripe en local (Stripe CLI, installée par winget) : le whsec_… affiché doit être celui
+# de STRIPE_WEBHOOK_SECRET ; --events est obligatoire depuis la CLI 1.55
+stripe listen --api-key $(grep ^STRIPE_SECRET_KEY= backend/.env | cut -d= -f2)   --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted   --forward-to localhost:8000/api/v1/webhooks/stripe
 
 # Client Dart : à relancer après toute modification d'une route ou d'un schéma Pydantic
 ./scripts/gen_client.sh                 # (Docker requis) ; la CI échoue si openapi.json est périmé
@@ -223,6 +229,25 @@ Documentation interactive de l'API : http://localhost:8000/docs (bouton Authoriz
 - Tableau de bord : répartitions Enedis prioritaires sur la période si elles existent, sinon
   simulation (`data_source` = `simulated` → l'app doit présenter les chiffres comme une estimation).
   Facteur CO2 : `settings.co2_kg_per_kwh` (0,052, hypothèse à confirmer).
+- Abonnement (`subscriptions.py`, décidé le 02/12/2026) : même formule pour tous, **5 €/mois ou
+  50 €/an TTC, premier mois offert** (une seule fois par utilisateur, `trial_used`), au calendrier
+  (31 janvier → 28/29 février). Donne accès à `/loops/{id}/join`, `/me/dashboard`, `/me/curves`
+  (dépendance `SubscribedUser`, 402 sinon ; l'admin n'est pas concerné). Statuts ouvrant l'accès :
+  `trialing`, `active`, `past_due` (impayés : règle à définir plus tard).
+- Stripe : tout passe par `PaymentGateway` (app/payments.py) ; tests sur `FakePaymentGateway`
+  (tests/helpers.py), aucun appel réseau. **Aucun montant dans le code** : les prix vivent dans Stripe,
+  repérés par `lookup_key` (`sunshare_monthly`, `sunshare_yearly`). L'état local ne change **que par
+  webhook** signé (`/api/v1/webhooks/stripe`, hors schéma OpenAPI), idempotent (`stripe_events`) ;
+  à chaque événement l'abonnement est **relu chez Stripe** (ordre d'arrivée sans effet). Le retour
+  du navigateur (`/#/profil?abonnement=ok`) ne prouve rien. SDK `stripe` 17 : objets indexés
+  `obj["clé"]`, pas de `.get` (l'événement vérifié est converti en dict) ; période courante portée
+  par `items.data[0].current_period_end` (API « basil » et suivantes).
+- Mobile : souscription et portail **sur le web seulement** (`purchasesAllowedProvider` = `kIsWeb`,
+  règles des stores) ; pages Stripe ouvertes par `urlOpenerProvider` (remplacé dans les tests).
+  `pumpApp` simule un abonné actif par défaut (`FakeSubscriptionRepository`). Le routeur conserve la
+  page demandée au démarrage (`/demarrage?suite=…`) pour revenir de Stripe au bon endroit.
+- Tests backend : `register()` / `user_headers()` créent un abonné actif par défaut
+  (`subscribed=False` pour un compte sans abonnement) ; `send_webhook()` signe comme Stripe.
 - Générateur dart-dio : pas de valeur par défaut de type enum dans un schéma d'entrée (le code
   généré ne compile pas) ; rendre le champ optionnel et appliquer le défaut côté serveur.
 - Générateur dart-dio : un paramètre de requête **facultatif** ne doit pas être `anyOf [type, null]`
@@ -303,9 +328,17 @@ app Flutter qui appelle `/health`, CI GitHub Actions.
 PMO ; paiement de l'énergie dans l'app (Connect) ou hors app au début ; qui émet la facture
 d'énergie (vendeur = producteur particulier : numérotation, TVA, mandat de facturation → expert).
 
-**Sprint 7** : abonnement SunShare (Stripe Billing) : table `subscriptions`, Checkout et portail
-client, webhooks signés et idempotents, accès selon le statut, factures d'abonnement par Stripe.
-Souscription sur le web (risque des achats intégrés App Store / Google Play).
+**Sprint 7 — en cours** : abonnement SunShare (Stripe Billing, compte en mode test).
+- [x] Tables `subscriptions` / `stripe_events`, `PaymentGateway` + Stripe, `/subscription/plans`,
+      `/me/subscription`, `/me/subscription/checkout|portal`, webhooks, accès réservé (402) + tests
+      (couverture CI `app.subscriptions` ≥ 90 %) ; prix créés dans Stripe (`stripe_setup.py`)
+- [x] App : carte « Abonnement » du profil (formules, mois offert, portail, retour de Stripe),
+      tableau de bord et adhésion réservés aux abonnés
+- [x] Recette de la souscription avec la Stripe CLI (Checkout, carte de test, webhooks, retour)
+- [ ] Recette de la fin d'essai, de la résiliation et d'un impayé (test clocks Stripe)
+- [ ] Back-office : liste des abonnés ; cahier des charges : exigences SUB-xx
+- Plus tard : impayés (accès coupé, relances), factures d'abonnement aux mentions de la société
+  SunShare (SIREN, TVA), passage en production (clés `sk_live_`, vérification Stripe, CGV).
 
 **Sprint 8** : paiement de l'énergie entre usagers, sans commission. A (pilote) : hors app, statut
 à payer → déclaré payé → reçu. B : Stripe Connect (comptes Express des producteurs, mandat SEPA des

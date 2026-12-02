@@ -6,6 +6,8 @@ import 'package:sunshare_api/sunshare_api.dart';
 
 import '../../core/api_errors.dart';
 import '../../core/format.dart';
+import '../subscription/subscription_card.dart';
+import '../subscription/subscription_repository.dart';
 import 'dashboard_repository.dart';
 
 const consumptionColor = Colors.blueGrey;
@@ -40,6 +42,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Réservé aux abonnés (le serveur répond 402 sinon) ; en cas d'erreur, on laisse le tableau
+    // de bord afficher la sienne
+    switch (ref.watch(mySubscriptionProvider)) {
+      case AsyncData(value: final subscription) when !subscription.hasAccess:
+        return Scaffold(
+          appBar: AppBar(title: const Text('Tableau de bord')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: const [
+              SubscriptionRequired(
+                text: 'Suivez votre énergie locale, vos montants et le CO2 évité en vous '
+                    'abonnant. Le premier mois est offert.',
+              ),
+            ],
+          ),
+        );
+      case AsyncLoading():
+        return Scaffold(
+          appBar: AppBar(title: const Text('Tableau de bord')),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      default:
+    }
     final period = periodOf(_year, _month);
     return Scaffold(
       appBar: AppBar(title: const Text('Tableau de bord')),

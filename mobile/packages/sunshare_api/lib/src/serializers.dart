@@ -22,6 +22,7 @@ import 'package:sunshare_api/src/model/allocation_mode.dart';
 import 'package:sunshare_api/src/model/approve_request.dart';
 import 'package:sunshare_api/src/model/available_loop.dart';
 import 'package:sunshare_api/src/model/billing_run_out.dart';
+import 'package:sunshare_api/src/model/checkout_request.dart';
 import 'package:sunshare_api/src/model/consumer_summary.dart';
 import 'package:sunshare_api/src/model/curve_step.dart';
 import 'package:sunshare_api/src/model/dashboard.dart';
@@ -42,10 +43,15 @@ import 'package:sunshare_api/src/model/membership_status.dart';
 import 'package:sunshare_api/src/model/meter_create.dart';
 import 'package:sunshare_api/src/model/meter_direction.dart';
 import 'package:sunshare_api/src/model/meter_out.dart';
+import 'package:sunshare_api/src/model/plan_out.dart';
 import 'package:sunshare_api/src/model/producer_summary.dart';
+import 'package:sunshare_api/src/model/redirect_out.dart';
 import 'package:sunshare_api/src/model/refresh_request.dart';
 import 'package:sunshare_api/src/model/statement_out.dart';
 import 'package:sunshare_api/src/model/statement_status.dart';
+import 'package:sunshare_api/src/model/subscription_out.dart';
+import 'package:sunshare_api/src/model/subscription_plan.dart';
+import 'package:sunshare_api/src/model/subscription_status.dart';
 import 'package:sunshare_api/src/model/token_pair.dart';
 import 'package:sunshare_api/src/model/user_create.dart';
 import 'package:sunshare_api/src/model/user_out.dart';
@@ -64,6 +70,7 @@ part 'serializers.g.dart';
   ApproveRequest,
   AvailableLoop,
   BillingRunOut,
+  CheckoutRequest,
   ConsumerSummary,
   CurveStep,
   Dashboard,
@@ -84,10 +91,15 @@ part 'serializers.g.dart';
   MeterCreate,
   MeterDirection,
   MeterOut,
+  PlanOut,
   ProducerSummary,
+  RedirectOut,
   RefreshRequest,
   StatementOut,
   StatementStatus,
+  SubscriptionOut,
+  SubscriptionPlan,
+  SubscriptionStatus,
   TokenPair,
   UserCreate,
   UserOut,
@@ -111,6 +123,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AdminStatementOut)]),
         () => ListBuilder<AdminStatementOut>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(PlanOut)]),
+        () => ListBuilder<PlanOut>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AvailableLoop)]),

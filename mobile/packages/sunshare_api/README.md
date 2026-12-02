@@ -47,16 +47,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:sunshare_api/sunshare_api.dart';
 
 
-final api = SunshareApi().getAdminApi();
-final String loopId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
-final String memberId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
-final ApproveRequest approveRequest = ; // ApproveRequest | 
+final api = SunshareApi().getAbonnementApi();
 
 try {
-    final response = await api.adminApproveMember(loopId, memberId, approveRequest);
+    final response = await api.listSubscriptionPlans();
     print(response);
 } catch on DioException (e) {
-    print("Exception when calling AdminApi->adminApproveMember: $e\n");
+    print("Exception when calling AbonnementApi->listSubscriptionPlans: $e\n");
 }
 
 ```
@@ -67,6 +64,10 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AbonnementApi*](doc/AbonnementApi.md) | [**listSubscriptionPlans**](doc/AbonnementApi.md#listsubscriptionplans) | **GET** /api/v1/subscription/plans | List Subscription Plans
+[*AbonnementApi*](doc/AbonnementApi.md) | [**openSubscriptionPortal**](doc/AbonnementApi.md#opensubscriptionportal) | **POST** /api/v1/me/subscription/portal | Open Subscription Portal
+[*AbonnementApi*](doc/AbonnementApi.md) | [**readMySubscription**](doc/AbonnementApi.md#readmysubscription) | **GET** /api/v1/me/subscription | Read My Subscription
+[*AbonnementApi*](doc/AbonnementApi.md) | [**startSubscriptionCheckout**](doc/AbonnementApi.md#startsubscriptioncheckout) | **POST** /api/v1/me/subscription/checkout | Start Subscription Checkout
 [*AdminApi*](doc/AdminApi.md) | [**adminApproveMember**](doc/AdminApi.md#adminapprovemember) | **POST** /api/v1/admin/loops/{loop_id}/members/{member_id}/approve | Admin Approve Member
 [*AdminApi*](doc/AdminApi.md) | [**adminCreateLoop**](doc/AdminApi.md#admincreateloop) | **POST** /api/v1/admin/loops | Admin Create Loop
 [*AdminApi*](doc/AdminApi.md) | [**adminIssueStatements**](doc/AdminApi.md#adminissuestatements) | **POST** /api/v1/admin/billing/issue | Admin Issue Statements
@@ -107,6 +108,7 @@ Class | Method | HTTP request | Description
  - [ApproveRequest](doc/ApproveRequest.md)
  - [AvailableLoop](doc/AvailableLoop.md)
  - [BillingRunOut](doc/BillingRunOut.md)
+ - [CheckoutRequest](doc/CheckoutRequest.md)
  - [ConsumerSummary](doc/ConsumerSummary.md)
  - [CurveStep](doc/CurveStep.md)
  - [Dashboard](doc/Dashboard.md)
@@ -127,10 +129,15 @@ Class | Method | HTTP request | Description
  - [MeterCreate](doc/MeterCreate.md)
  - [MeterDirection](doc/MeterDirection.md)
  - [MeterOut](doc/MeterOut.md)
+ - [PlanOut](doc/PlanOut.md)
  - [ProducerSummary](doc/ProducerSummary.md)
+ - [RedirectOut](doc/RedirectOut.md)
  - [RefreshRequest](doc/RefreshRequest.md)
  - [StatementOut](doc/StatementOut.md)
  - [StatementStatus](doc/StatementStatus.md)
+ - [SubscriptionOut](doc/SubscriptionOut.md)
+ - [SubscriptionPlan](doc/SubscriptionPlan.md)
+ - [SubscriptionStatus](doc/SubscriptionStatus.md)
  - [TokenPair](doc/TokenPair.md)
  - [UserCreate](doc/UserCreate.md)
  - [UserOut](doc/UserOut.md)

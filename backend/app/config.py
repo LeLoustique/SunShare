@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     pmo_vat_mention: str = "Mention de TVA à compléter"
     # Accès aux données Enedis de l'opération : « none » tant qu'il n'y a pas de convention PMO
     enedis_mode: str = "none"
+    # Stripe (abonnements). Clé vide : les routes d'abonnement répondent 503
+    stripe_secret_key: str = ""
+    # Secret de signature des webhooks (« stripe listen » en local, tableau de bord en production)
+    stripe_webhook_secret: str = ""
+    # Application web vers laquelle Stripe renvoie après le paiement ou le portail client
+    app_url: str = "http://localhost:5000"
 
 
 settings = Settings()

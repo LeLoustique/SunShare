@@ -1243,6 +1243,137 @@
         }
       }
     },
+    "/api/v1/subscription/plans": {
+      "get": {
+        "tags": [
+          "abonnement"
+        ],
+        "summary": "List Subscription Plans",
+        "description": "Formules proposées (mensuelle, annuelle), aux prix TTC fixés dans Stripe.",
+        "operationId": "list_subscription_plans",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Subscription Plans"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/subscription": {
+      "get": {
+        "tags": [
+          "abonnement"
+        ],
+        "summary": "Read My Subscription",
+        "operationId": "read_my_subscription",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/subscription/checkout": {
+      "post": {
+        "tags": [
+          "abonnement"
+        ],
+        "summary": "Start Subscription Checkout",
+        "description": "Page de paiement Stripe pour souscrire ; le premier mois est offert s'il n'a jamais servi.",
+        "operationId": "start_subscription_checkout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/subscription/portal": {
+      "post": {
+        "tags": [
+          "abonnement"
+        ],
+        "summary": "Open Subscription Portal",
+        "description": "Portail client Stripe : moyen de paiement, factures, changement de formule, résiliation.",
+        "operationId": "open_subscription_portal",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1770,6 +1901,18 @@
           "password"
         ],
         "title": "Body_login"
+      },
+      "CheckoutRequest": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/SubscriptionPlan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "title": "CheckoutRequest"
       },
       "ConsumerSummary": {
         "properties": {
@@ -2499,6 +2642,28 @@
         ],
         "title": "MeterOut"
       },
+      "PlanOut": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/SubscriptionPlan"
+          },
+          "amount_eur": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "title": "Amount Eur",
+            "examples": [
+              "25.65"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "amount_eur"
+        ],
+        "title": "PlanOut",
+        "description": "Formule d'abonnement, au prix TTC fixé dans Stripe."
+      },
       "ProducerSummary": {
         "properties": {
           "production_kwh": {
@@ -2537,6 +2702,20 @@
           "revenue_eur"
         ],
         "title": "ProducerSummary"
+      },
+      "RedirectOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "RedirectOut",
+        "description": "Page Stripe à ouvrir (paiement ou portail client)."
       },
       "RefreshRequest": {
         "properties": {
@@ -2672,6 +2851,94 @@
           "issued"
         ],
         "title": "StatementStatus"
+      },
+      "SubscriptionOut": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SubscriptionStatus"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trial_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trial End"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Period End"
+          },
+          "cancel_at_period_end": {
+            "type": "boolean",
+            "title": "Cancel At Period End"
+          },
+          "has_access": {
+            "type": "boolean",
+            "title": "Has Access"
+          },
+          "trial_available": {
+            "type": "boolean",
+            "title": "Trial Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "plan",
+          "trial_end",
+          "current_period_end",
+          "cancel_at_period_end",
+          "has_access",
+          "trial_available"
+        ],
+        "title": "SubscriptionOut"
+      },
+      "SubscriptionPlan": {
+        "type": "string",
+        "enum": [
+          "monthly",
+          "yearly"
+        ],
+        "title": "SubscriptionPlan"
+      },
+      "SubscriptionStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "incomplete",
+          "incomplete_expired",
+          "trialing",
+          "active",
+          "past_due",
+          "unpaid",
+          "paused",
+          "canceled"
+        ],
+        "title": "SubscriptionStatus",
+        "description": "Statut d'un abonnement, recopié de Stripe ; `none` : client créé, rien souscrit encore."
       },
       "TokenPair": {
         "properties": {

@@ -6,8 +6,9 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import User, UserRole
+from app.models import Subscription, User, UserRole
 from app.security import decode_token
+from app.subscriptions import has_access
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -43,3 +44,17 @@ def get_admin_user(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(get_admin_user)]
+
+
+def get_subscribed_user(user: CurrentUser, db: DbSession) -> User:
+    """Rejoindre une boucle et voir son tableau de bord sont réservés aux abonnés (l'administrateur
+    de la PMO n'a pas d'abonnement)."""
+    if user.role is not UserRole.admin and not has_access(db.get(Subscription, user.id)):
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED,
+            "Un abonnement SunShare est nécessaire pour accéder à cette fonctionnalité",
+        )
+    return user
+
+
+SubscribedUser = Annotated[User, Depends(get_subscribed_user)]

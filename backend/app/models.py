@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from geoalchemy2 import Geography
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -55,6 +56,25 @@ class MembershipStatus(str, enum.Enum):
     active = "active"
     rejected = "rejected"
     left = "left"
+
+
+class SubscriptionStatus(str, enum.Enum):
+    """Statut d'un abonnement, recopié de Stripe ; `none` : client créé, rien souscrit encore."""
+
+    none = "none"
+    incomplete = "incomplete"
+    incomplete_expired = "incomplete_expired"
+    trialing = "trialing"
+    active = "active"
+    past_due = "past_due"
+    unpaid = "unpaid"
+    paused = "paused"
+    canceled = "canceled"
+
+
+class SubscriptionPlan(str, enum.Enum):
+    monthly = "monthly"
+    yearly = "yearly"
 
 
 class DataSource(str, enum.Enum):
@@ -253,3 +273,44 @@ class StatementCounter(Base):
 
     year: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     last_number: Mapped[int]
+
+
+class Subscription(Base):
+    """Abonnement SunShare d'un utilisateur (identique pour consommateurs et producteurs).
+
+    Recopie l'état de l'abonnement Stripe, mis à jour uniquement par les webhooks : aucune donnée
+    bancaire ici, seulement les identifiants Stripe.
+    """
+
+    __tablename__ = "subscriptions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    stripe_customer_id: Mapped[str] = mapped_column(String(255), unique=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), unique=True)
+    status: Mapped[SubscriptionStatus] = mapped_column(
+        Enum(SubscriptionStatus, name="subscription_status"),
+        server_default=SubscriptionStatus.none.value,
+    )
+    plan: Mapped[SubscriptionPlan | None] = mapped_column(
+        Enum(SubscriptionPlan, name="subscription_plan")
+    )
+    trial_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    # Le mois offert ne s'accorde qu'une fois par utilisateur
+    trial_used: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    user: Mapped[User] = relationship()
+
+
+class StripeEvent(Base):
+    """Événements Stripe déjà traités : un webhook rejoué n'a aucun effet."""
+
+    __tablename__ = "stripe_events"
+
+    id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    type: Mapped[str] = mapped_column(String(100))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

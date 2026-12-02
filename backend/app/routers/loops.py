@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app import loop_service, perimeter
-from app.deps import CurrentUser, DbSession
+from app.deps import CurrentUser, DbSession, SubscribedUser
 from app.models import (
     ENGAGED_STATUSES,
     Loop,
@@ -59,7 +59,9 @@ def list_available_loops(user: CurrentUser, db: DbSession) -> list[AvailableLoop
 
 
 @router.post("/{loop_id}/join", response_model=MembershipOut, status_code=status.HTTP_201_CREATED)
-def join_loop(loop_id: uuid.UUID, data: JoinRequest, user: CurrentUser, db: DbSession) -> MembershipOut:
+def join_loop(
+    loop_id: uuid.UUID, data: JoinRequest, user: SubscribedUser, db: DbSession
+) -> MembershipOut:
     """Demande d'adhésion d'un compteur ; validée ensuite par l'administrateur de la PMO."""
     # Verrou sur la boucle : deux demandes simultanées ne peuvent pas passer chacune le contrôle
     # du périmètre puis, ensemble, le dépasser

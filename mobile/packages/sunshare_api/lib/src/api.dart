@@ -9,6 +9,7 @@ import 'package:sunshare_api/src/auth/api_key_auth.dart';
 import 'package:sunshare_api/src/auth/basic_auth.dart';
 import 'package:sunshare_api/src/auth/bearer_auth.dart';
 import 'package:sunshare_api/src/auth/oauth.dart';
+import 'package:sunshare_api/src/api/abonnement_api.dart';
 import 'package:sunshare_api/src/api/admin_api.dart';
 import 'package:sunshare_api/src/api/adresses_api.dart';
 import 'package:sunshare_api/src/api/auth_api.dart';
@@ -76,6 +77,12 @@ class SunshareApi {
               as ApiKeyAuthInterceptor)
           .apiKeys[name] = apiKey;
     }
+  }
+
+  /// Get AbonnementApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AbonnementApi getAbonnementApi() {
+    return AbonnementApi(dio, serializers);
   }
 
   /// Get AdminApi instance, base route and serializer can be overridden by a given but be careful,

@@ -1,7 +1,12 @@
 """Outils partagés par les tests de l'API (base réelle, géocodage simulé)."""
 
+import hashlib
+import hmac
+import json
 import math
+import time
 import uuid
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -9,7 +14,8 @@ from sqlalchemy import select
 from app.db import SessionLocal
 from app.geocoding import Address, GeocodingUnavailable
 from app.main import app
-from app.models import User, UserRole
+from app.models import Subscription, SubscriptionPlan, SubscriptionStatus, User, UserRole
+from app.payments import PaymentsUnavailable, PlanPrice
 
 client = TestClient(app)
 PASSWORD = "MotDePasseSolide42"
@@ -63,15 +69,25 @@ def new_prm() -> str:
     return str(uuid.uuid4().int)[:14]
 
 
-def register(role: str = "mixed") -> str:
+def register(role: str = "mixed", subscribed: bool = True) -> str:
+    """Nouveau compte ; abonné par défaut (rejoindre une boucle et le tableau de bord l'exigent)."""
     email = f"test-{uuid.uuid4().hex[:12]}@sunshare-test.fr"
-    client.post("/api/v1/auth/register", json={
+    user = client.post("/api/v1/auth/register", json={
         "email": email,
         "password": PASSWORD,
         "first_name": "Test",
         "last_name": "Utilisateur",
         "role": role,
-    })
+    }).json()
+    if subscribed:
+        with SessionLocal() as db:
+            db.add(Subscription(
+                user_id=user["id"],
+                stripe_customer_id=f"cus_test_{uuid.uuid4().hex[:14]}",
+                status=SubscriptionStatus.active,
+                plan=SubscriptionPlan.monthly,
+            ))
+            db.commit()
     return email
 
 
@@ -82,8 +98,8 @@ def headers_for(email: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {tokens['access_token']}"}
 
 
-def user_headers(role: str = "mixed") -> dict[str, str]:
-    return headers_for(register(role))
+def user_headers(role: str = "mixed", subscribed: bool = True) -> dict[str, str]:
+    return headers_for(register(role, subscribed))
 
 
 def admin_headers() -> dict[str, str]:
@@ -121,3 +137,68 @@ def loop_with_members(admin, members, joined_at="2026-10-01", **loop_fields):
             )
         joined.append((headers, uuid.UUID(meter_id)))
     return uuid.UUID(loop["id"]), joined
+
+
+class FakePaymentGateway:
+    """Stripe simulé : `subscriptions` = abonnements tels que Stripe les renverrait ;
+    `available=False` simule une panne."""
+
+    def __init__(self):
+        self.available = True
+        self.subscriptions = {}
+        self.checkouts = []
+
+    def _check(self):
+        if not self.available:
+            raise PaymentsUnavailable("panne simulée")
+
+    def plans(self):
+        self._check()
+        return [
+            PlanPrice(plan=SubscriptionPlan.monthly, amount_eur=Decimal("5.00")),
+            PlanPrice(plan=SubscriptionPlan.yearly, amount_eur=Decimal("50.00")),
+        ]
+
+    def create_customer(self, user_id, email, name):
+        self._check()
+        return f"cus_{uuid.uuid4().hex[:14]}"
+
+    def checkout_url(self, customer_id, user_id, plan, trial_end, success_url, cancel_url):
+        self._check()
+        self.checkouts.append({
+            "customer_id": customer_id, "plan": plan, "trial_end": trial_end,
+            "success_url": success_url, "cancel_url": cancel_url,
+        })
+        return f"https://checkout.stripe.test/{customer_id}"
+
+    def portal_url(self, customer_id, return_url):
+        self._check()
+        return f"https://billing.stripe.test/{customer_id}"
+
+    def subscription(self, subscription_id):
+        self._check()
+        return self.subscriptions[subscription_id]
+
+
+FAKE_PAYMENTS = FakePaymentGateway()
+WEBHOOK_SECRET = "whsec_test_sunshare"
+
+
+def send_webhook(event_type: str, obj: dict, event_id: str | None = None, secret=WEBHOOK_SECRET):
+    """Envoie un événement Stripe signé comme le fait Stripe (en-tête Stripe-Signature)."""
+    payload = json.dumps({
+        "id": event_id or f"evt_{uuid.uuid4().hex}",
+        "object": "event",
+        "type": event_type,
+        "data": {"object": obj},
+    })
+    timestamp = int(time.time())
+    signature = hmac.new(
+        secret.encode(), f"{timestamp}.{payload}".encode(), hashlib.sha256
+    ).hexdigest()
+    return client.post(
+        "/api/v1/webhooks/stripe",
+        content=payload,
+        headers={"stripe-signature": f"t={timestamp},v1={signature}",
+                 "content-type": "application/json"},
+    )

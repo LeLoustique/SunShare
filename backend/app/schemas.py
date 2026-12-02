@@ -21,6 +21,8 @@ from app.models import (
     MembershipStatus,
     MeterDirection,
     StatementStatus,
+    SubscriptionPlan,
+    SubscriptionStatus,
     UserRole,
 )
 
@@ -322,3 +324,33 @@ class IssueOut(BaseModel):
     issued: int
     first_number: str
     last_number: str
+
+
+class PlanOut(BaseModel):
+    """Formule d'abonnement, au prix TTC fixé dans Stripe."""
+
+    plan: SubscriptionPlan
+    amount_eur: EurAmount
+
+
+class SubscriptionOut(BaseModel):
+    status: SubscriptionStatus
+    plan: SubscriptionPlan | None
+    trial_end: datetime | None
+    # Prochaine échéance (ou fin de l'accès si la résiliation est programmée)
+    current_period_end: datetime | None
+    cancel_at_period_end: bool
+    # Droit de rejoindre une boucle et de voir son tableau de bord
+    has_access: bool
+    # Le mois offert ne s'accorde qu'une fois
+    trial_available: bool
+
+
+class CheckoutRequest(BaseModel):
+    plan: SubscriptionPlan
+
+
+class RedirectOut(BaseModel):
+    """Page Stripe à ouvrir (paiement ou portail client)."""
+
+    url: str

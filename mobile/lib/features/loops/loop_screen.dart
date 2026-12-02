@@ -6,6 +6,8 @@ import 'package:sunshare_api/sunshare_api.dart';
 import '../../core/api_errors.dart';
 import '../../core/format.dart';
 import '../meters/meters_repository.dart';
+import '../subscription/subscription_card.dart';
+import '../subscription/subscription_repository.dart';
 import 'loops_repository.dart';
 
 /// Onglet « Ma boucle » : participation en cours, ou boucles que l'utilisateur peut rejoindre.
@@ -318,12 +320,18 @@ class _AvailableLoops extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final available = ref.watch(availableLoopsProvider);
+    // Rejoindre une boucle est réservé aux abonnés : on montre les boucles, sans le bouton
+    final subscribed = ref.watch(mySubscriptionProvider).value?.hasAccess ?? true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(title ?? 'Boucles près de chez vous', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
+        if (!subscribed)
+          const SubscriptionRequired(
+            text: 'Abonnez-vous pour rejoindre une boucle de quartier. Le premier mois est offert.',
+          ),
         switch (available) {
           AsyncData(value: final loops) when loops.isEmpty => const Card(
               child: ListTile(
@@ -351,7 +359,7 @@ class _AvailableLoops extends ConsumerWidget {
                           _Fact(Icons.straighten, 'Périmètre', formatKm(loop.perimeterKm)),
                           const SizedBox(height: 8),
                           FilledButton(
-                            onPressed: () => _join(context, ref, loop),
+                            onPressed: subscribed ? () => _join(context, ref, loop) : null,
                             child: const Text('Demander à rejoindre'),
                           ),
                         ],
